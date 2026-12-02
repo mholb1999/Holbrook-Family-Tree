@@ -1,0 +1,3376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="The Holbrook Digital Family Museum (1400s–2026): Ten documented generations from medieval England across the Appalachian frontier of Virginia and Kentucky to industrial Michigan.">
+  <meta property="og:title" content="The Holbrook Digital Family Museum: 1400s–2026">
+  <meta property="og:description" content="Explore 7 curated archival galleries, an interactive family tree, heraldry, frontier chronicles, and a transatlantic migration atlas.">
+  <meta property="og:type" content="website">
+  <title>The Holbrook Digital Family Museum: 1400s–2026</title>
+
+  <!-- Fonts: Libre Caslon Text, Inter, IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+  <!-- Icons, Charts, and Vector Maps -->
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Charter Base: Deep Forest Green, Parchment Cream & Warm Bronze */
+      --background: #f6f1e6;
+      --surface-container-low: #fdfaf3;
+      --surface-container: #ece4d2;
+      --surface-container-high: #e1d6be;
+
+      --on-surface: #1b211d;
+      --on-surface-variant: #465049;
+
+      --outline: #a67c42;
+      --outline-variant: #d5c8ad;
+
+      --primary: #183628;
+      --on-primary: #f6f1e6;
+      --primary-container: #e0ebe4;
+      --on-primary-container: #12291e;
+
+      --secondary: #6b2426;
+      --secondary-container: #f3e2e2;
+      --on-secondary-container: #4d1719;
+
+      --tertiary: #785320;
+      --bronze-on-dark: #dec496;
+      --error: #9b2c2c;
+      --on-error: #f6f1e6;
+
+      /* Map & Cartography */
+      --map-ocean: #d3e0e6;
+      --map-land: #ede4d2;
+      --map-border: #b39e79;
+      --map-route-main: #183628;
+      --map-route-feud: #6b2426;
+      --map-route-auto: #785320;
+
+      /* Data series */
+      --data-1: #183628;
+      --data-2: #785320;
+      --data-3: #6b2426;
+      --data-4: #3c5b6e;
+      --data-context: #c2b8a4;
+
+      /* Heraldic Tinctures */
+      --heraldry-gold: #d4a84f;
+      --heraldry-gules: #8c1d24;
+      --heraldry-ink: #1b211d;
+
+      /* Typography */
+      --font-headline: 'Libre Caslon Text', Georgia, serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      --rounded: 0.125rem;
+      --rounded-lg: 0.125rem;
+
+      --bronze-rule: 2px solid var(--outline);
+      --hairline: 1px solid var(--outline-variant);
+      --leaf-underline: 0 1px 0 var(--outline-variant);
+
+      --positive: #1f5c3e;
+      --warning: #8f5818;
+      --focus: #183628;
+
+      --display-size: clamp(1.7rem, 1.3rem + 1.35vw, 2.45rem);
+      --headline-size: clamp(1.25rem, 1.08rem + 0.55vw, 1.625rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
+      --body-size: clamp(0.9375rem, 0.91rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    body {
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+    }
+    h1 {
+      font-weight: 400;
+      font-size: var(--display-size);
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+    }
+    h2 {
+      font-weight: 400;
+      font-size: var(--headline-size);
+      line-height: 1.18;
+    }
+    h3 {
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      line-height: 1.28;
+    }
+    p {
+      margin: 0 0 var(--space-md) 0;
+      max-width: 68ch;
+    }
+    p:last-child { margin-bottom: 0; }
+
+    .label-voice {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--tertiary);
+    }
+
+    /* Forest Green Title Band */
+    .title-band {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-bottom: 3px solid var(--outline);
+      padding: var(--space-xl) var(--space-lg) var(--space-lg);
+    }
+    .title-band-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+    .title-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-bottom: var(--space-sm);
+    }
+    .museum-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--bronze-on-dark);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .btn-header {
+      appearance: none;
+      background: rgba(246, 241, 230, 0.1);
+      color: var(--on-primary);
+      border: 1px solid var(--bronze-on-dark);
+      border-radius: var(--rounded);
+      padding: 0.45rem 0.85rem;
+      min-height: 38px;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-header:hover {
+      background: rgba(222, 196, 150, 0.24);
+    }
+    .btn-header.is-accent {
+      background: var(--outline);
+      color: #fdfaf3;
+      border-color: var(--bronze-on-dark);
+    }
+    .btn-header.is-accent:hover {
+      background: #8f6834;
+    }
+    .btn-header svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+    .title-band h1 {
+      color: var(--on-primary);
+      padding-bottom: var(--space-sm);
+      border-bottom: 1px solid var(--outline);
+      margin-bottom: var(--space-sm);
+    }
+    .title-band .lede {
+      color: var(--on-primary);
+      opacity: 0.9;
+      max-width: 74ch;
+      font-size: var(--body-size);
+      margin-bottom: var(--space-md);
+    }
+
+    /* Global "Find Yourself" Search Bar in Title Band */
+    .global-search-wrap {
+      position: relative;
+      max-width: 640px;
+      margin-bottom: var(--space-md);
+    }
+    .global-search-label {
+      display: block;
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--bronze-on-dark);
+      margin-bottom: 0.35rem;
+    }
+    .global-search-input-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .global-search-icon {
+      position: absolute;
+      left: 0.85rem;
+      color: var(--on-surface-variant);
+      width: 17px;
+      height: 17px;
+      pointer-events: none;
+    }
+    .global-search-input {
+      width: 100%;
+      min-height: 46px;
+      padding: 0.6rem 2.5rem 0.6rem 2.55rem;
+      background: var(--surface-container-low);
+      border: 2px solid var(--bronze-on-dark);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+    }
+    .global-search-input::placeholder {
+      color: #6b746d;
+    }
+    .global-search-clear {
+      position: absolute;
+      right: 0.5rem;
+      background: transparent;
+      border: 0;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      padding: 0.35rem;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .global-search-clear.is-visible { display: inline-flex; }
+    .global-search-results {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: var(--surface-container-low);
+      border: 2px solid var(--outline);
+      box-shadow: 0 12px 30px rgba(24, 54, 40, 0.28);
+      max-height: 360px;
+      overflow-y: auto;
+      z-index: 900;
+      display: none;
+    }
+    .global-search-results.is-open { display: block; }
+    .search-result-item {
+      width: 100%;
+      text-align: left;
+      appearance: none;
+      background: transparent;
+      border: 0;
+      border-bottom: var(--hairline);
+      padding: 0.7rem 0.95rem;
+      cursor: pointer;
+      color: var(--on-surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .search-result-item:last-child { border-bottom: 0; }
+    .search-result-item:hover { background: var(--primary-container); }
+    .search-result-title { font-weight: 600; font-size: 0.92rem; display: block; }
+    .search-result-sub { font-size: 0.8rem; color: var(--on-surface-variant); display: block; }
+    .search-result-badge {
+      font-family: var(--font-label);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      color: var(--tertiary);
+      border: 1px solid var(--outline-variant);
+      padding: 0.15rem 0.4rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .title-meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm) var(--space-xl);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--bronze-on-dark);
+    }
+
+    /* Sticky Exhibition Gallery Tab Bar */
+    .gallery-nav-wrap {
+      background: var(--surface-container-low);
+      border-bottom: var(--bronze-rule);
+      position: sticky;
+      top: 0;
+      z-index: 500;
+      box-shadow: 0 2px 8px rgba(27, 33, 29, 0.06);
+    }
+    .gallery-nav {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: var(--space-xs) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .tab-btn {
+      appearance: none;
+      background: transparent;
+      color: var(--on-surface-variant);
+      border: 1px solid transparent;
+      border-bottom: 2px solid transparent;
+      border-radius: var(--rounded);
+      padding: 0.6rem 0.85rem;
+      min-height: 44px;
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      white-space: nowrap;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-bottom-color: var(--outline);
+      font-weight: 600;
+    }
+    .tab-btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Main Container */
+    .museum-main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+    }
+    .exhibit-panel {
+      display: none;
+      animation: panelFade var(--dur-short) var(--ease-out);
+    }
+    .exhibit-panel.is-active {
+      display: block;
+    }
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes flashHighlight {
+      0% { box-shadow: 0 0 0 4px rgba(166, 124, 66, 0.7); background-color: #f4ebd4; }
+      100% { box-shadow: 0 0 0 0 rgba(166, 124, 66, 0); }
+    }
+    .is-flash {
+      animation: flashHighlight 2.2s ease-out;
+    }
+
+    /* Section Header */
+    .section-head {
+      border-top: var(--bronze-rule);
+      border-bottom: var(--hairline);
+      padding: var(--space-md) 0 var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+    .section-head .section-subtitle {
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+      max-width: 74ch;
+    }
+
+    /* KPI Figure Row */
+    .figure-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-xl);
+    }
+    .figure-card {
+      background: var(--surface-container-low);
+      border-top: var(--bronze-rule);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .figure-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .figure-value {
+      font-family: var(--font-headline);
+      font-size: clamp(1.3rem, 1.1rem + 0.6vw, 1.8rem);
+      font-weight: 400;
+      font-variant-numeric: tabular-nums lining-nums;
+      color: var(--on-surface);
+      line-height: 1.15;
+    }
+    .figure-note {
+      font-size: 0.825rem;
+      color: var(--tertiary);
+      font-weight: 600;
+      margin-top: var(--space-xs);
+    }
+
+    /* Layout Grids */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+      margin-bottom: var(--space-xl);
+    }
+    .split-grid * { min-width: 0; }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+      margin-bottom: var(--space-xl);
+    }
+    .card-grid * { min-width: 0; }
+
+    /* Archival Cards */
+    .archival-card {
+      background: var(--surface-container-low);
+      border-top: var(--bronze-rule);
+      border-right: var(--hairline);
+      border-bottom: var(--hairline);
+      border-left: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .archival-card.is-conflict {
+      border-top-color: var(--secondary);
+    }
+    .archival-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    /* Stamp Tags */
+    .stamp-tag {
+      display: inline-block;
+      border: 1px solid var(--outline);
+      color: var(--tertiary);
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.15rem 0.45rem;
+      border-radius: var(--rounded);
+      white-space: nowrap;
+    }
+    .stamp-tag.is-feud {
+      border-color: var(--secondary);
+      color: var(--secondary);
+    }
+    .stamp-tag.is-green {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Collapsible Dossiers */
+    .dossier {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-left: 3px solid var(--primary);
+      border-radius: var(--rounded);
+      margin-bottom: var(--space-md);
+    }
+    .dossier.is-conflict { border-left-color: var(--secondary); }
+    .dossier-btn {
+      width: 100%;
+      appearance: none;
+      background: transparent;
+      border: 0;
+      padding: var(--space-md) var(--space-lg);
+      min-height: 48px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      color: var(--on-surface);
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 700;
+    }
+    .dossier-btn:hover { background: var(--surface-container); }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--tertiary);
+      display: block;
+      margin-bottom: 0.2rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .dossier-body {
+      display: none;
+      padding: var(--space-md) var(--space-lg) var(--space-lg);
+      border-top: var(--hairline);
+    }
+    .dossier.is-open .dossier-body { display: block; }
+    .dossier-chevron {
+      transition: transform var(--dur-short) var(--ease-out);
+      flex-shrink: 0;
+    }
+    .dossier.is-open .dossier-chevron { transform: rotate(180deg); }
+
+    /* Quotes */
+    .source-quote {
+      background: var(--surface-container);
+      border-left: 3px solid var(--outline);
+      padding: var(--space-md) var(--space-lg);
+      margin: var(--space-md) 0;
+      font-family: var(--font-headline);
+      font-style: italic;
+      color: var(--on-surface);
+    }
+    .source-quote cite {
+      display: block;
+      margin-top: var(--space-sm);
+      font-family: var(--font-label);
+      font-style: normal;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border-radius: var(--rounded);
+      min-height: 44px;
+      padding: 0.55rem 1rem;
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+    }
+    .btn-primary:hover { background: var(--on-primary-container); }
+    .btn-secondary {
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+    .btn-secondary:hover,
+    .btn-secondary.is-selected {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    /* Filter Form Controls */
+    .filter-bar {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-top: var(--bronze-rule);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+      margin-bottom: var(--space-lg);
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-group label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+    }
+    .field-input, .field-select, .field-textarea {
+      min-height: 44px;
+      padding: 0.5rem 0.75rem;
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      width: 100%;
+    }
+    .field-textarea {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .field-select { padding-right: 2rem; }
+    .field-input:focus, .field-select:focus, .field-textarea:focus {
+      border-color: var(--primary);
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+
+    /* Archival Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      margin-bottom: var(--space-xl);
+    }
+    table.ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    table.ledger-table th {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-align: left;
+      padding: 0.75rem 1rem;
+      border-bottom: var(--bronze-rule);
+      white-space: nowrap;
+    }
+    table.ledger-table td {
+      padding: 0.75rem 1rem;
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+    table.ledger-table tr:last-child td { border-bottom: 0; }
+    table.ledger-table .num-col {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Interactive Stage Stepper */
+    .stage-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+    .stage-btn {
+      appearance: none;
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      border-top: 3px solid transparent;
+      border-radius: var(--rounded);
+      padding: 0.65rem 0.75rem;
+      min-height: 44px;
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--font-body);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    .stage-btn:hover { background: var(--surface-container-high); }
+    .stage-btn.is-active {
+      background: var(--surface-container-low);
+      border-color: var(--outline);
+      border-top-color: var(--secondary);
+    }
+    .stage-btn.is-green.is-active { border-top-color: var(--primary); }
+    .stage-num {
+      display: block;
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      color: var(--tertiary);
+      text-transform: uppercase;
+    }
+    .stage-name {
+      display: block;
+      font-weight: 600;
+      font-size: 0.85rem;
+      line-height: 1.25;
+      margin-top: 0.15rem;
+    }
+
+    /* Interactive Pedigree Tree (Gallery 6) */
+    .tree-canvas {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-top: var(--bronze-rule);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-xl);
+    }
+    .tree-trunk-box {
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-md) var(--space-lg);
+      border-bottom: 3px solid var(--outline);
+      text-align: center;
+      max-width: 540px;
+      margin: 0 auto var(--space-lg);
+    }
+    .tree-trunk-box h3 { color: var(--on-primary); margin-bottom: 0.25rem; }
+    .tree-trunk-sub {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--bronze-on-dark);
+    }
+    .tree-connector {
+      width: 2px;
+      height: 22px;
+      background: var(--outline);
+      margin: -22px auto 0;
+    }
+    .tree-gen6-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      border-top: 2px solid var(--outline);
+      padding-top: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+    .tree-node-btn {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-top: 3px solid var(--outline);
+      padding: var(--space-md);
+      cursor: pointer;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+    .tree-node-btn:hover {
+      background: var(--surface-container);
+      transform: translateY(-1px);
+    }
+    .tree-node-btn.is-active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      border-top-color: var(--primary);
+    }
+    .tree-node-gen {
+      font-family: var(--font-label);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      color: var(--tertiary);
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+    .tree-node-name {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.02rem;
+      display: block;
+    }
+    .tree-node-dates {
+      font-size: 0.8rem;
+      color: var(--on-surface-variant);
+      display: block;
+      margin-top: 0.2rem;
+    }
+    .tree-inspector {
+      background: var(--background);
+      border: 1px solid var(--outline);
+      border-left: 4px solid var(--primary);
+      padding: var(--space-lg);
+    }
+
+    /* Heraldry SVG Stage */
+    .heraldry-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      background: var(--surface-container);
+      border: var(--hairline);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-md);
+    }
+    .shield-svg {
+      width: 180px;
+      height: 220px;
+      margin-bottom: var(--space-md);
+    }
+
+    /* Charts & Map */
+    .chart-box {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-top: var(--bronze-rule);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-xl);
+    }
+    .chart-canvas-wrap {
+      position: relative;
+      min-height: 330px;
+      height: 350px;
+      width: 100%;
+    }
+    #migration-map {
+      height: 500px;
+      min-height: 460px;
+      width: 100%;
+      background: var(--map-ocean);
+      border: var(--hairline);
+    }
+    .leaflet-container {
+      background: var(--map-ocean);
+      font-family: var(--font-body);
+    }
+
+    .waypoint-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      max-height: 500px;
+      overflow-y: auto;
+    }
+    .waypoint-btn {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-left: 3px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .waypoint-btn:hover { background: var(--surface-container); }
+    .waypoint-btn.is-active {
+      background: var(--primary-container);
+      border-left-color: var(--primary);
+    }
+
+    /* Descendant Tree Grid */
+    .branch-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .cousin-card {
+      background: var(--background);
+      border: var(--hairline);
+      border-left: 3px solid var(--outline);
+      padding: var(--space-md);
+    }
+    .cousin-card.is-patriarch { border-left-color: var(--primary); }
+    .gen-list {
+      margin: var(--space-sm) 0 0;
+      padding-left: 1.15rem;
+      font-size: 0.9rem;
+    }
+    .gen-list li { margin-bottom: 0.3rem; }
+
+    /* Modal / Contribution Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 41, 30, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+      z-index: 1200;
+    }
+    .modal-backdrop.is-open { display: flex; }
+    .modal-dialog {
+      background: var(--surface-container-low);
+      border: 2px solid var(--outline);
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: var(--space-lg);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+      border-bottom: var(--bronze-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .modal-close {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      width: 36px;
+      height: 36px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-close:hover { background: var(--surface-container); }
+    .toast-note {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+      margin-top: var(--space-md);
+      display: none;
+    }
+    .toast-note.is-visible { display: block; }
+
+    /* Gallery Footer Pager */
+    .gallery-pager {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      border-top: var(--bronze-rule);
+      padding-top: var(--space-lg);
+      margin-top: var(--space-xl);
+    }
+
+    /* Colophon Footer */
+    .museum-footer {
+      max-width: 1240px;
+      margin: var(--space-xl) auto 0;
+      padding: var(--space-lg) var(--space-lg) var(--space-2xl);
+      border-top: var(--hairline);
+      color: var(--on-surface-variant);
+      font-size: 0.85rem;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 820px) {
+      .split-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .title-band { padding: var(--space-lg) var(--space-md); }
+      .gallery-nav {
+        padding: var(--space-xs) var(--space-sm);
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+      }
+      .museum-main { padding: var(--space-md); }
+      .tab-btn { font-size: 0.8125rem; padding: 0.55rem 0.75rem; }
+      #migration-map { height: 380px; min-height: 360px; }
+    }
+
+    /* Print Keepsake Mode */
+    @media print {
+      body { background: #ffffff; color: #000000; font-size: 11pt; }
+      .gallery-nav-wrap, .global-search-wrap, .header-actions, .gallery-pager,
+      .filter-bar, .btn-row, .modal-backdrop, #migration-map { display: none !important; }
+      .title-band { background: #ffffff; color: #000000; border-bottom: 2px solid #000; padding: 0 0 12pt; }
+      .title-band h1, .title-band .lede, .museum-kicker, .title-meta-strip { color: #000000 !important; opacity: 1; }
+      .exhibit-panel { display: block !important; page-break-before: always; }
+      .exhibit-panel:first-of-type { page-break-before: auto; }
+      .dossier-body { display: block !important; }
+      .archival-card, .figure-card, .dossier { break-inside: avoid; border: 1px solid #999; background: #fff; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Institutional Title Band -->
+  <header class="title-band">
+    <div class="title-band-inner">
+      <div class="title-top-row">
+        <div class="museum-kicker">
+          <span>Permanent Archival Exhibition</span>
+          <span>·</span>
+          <span>Record Series 1400s–2026</span>
+          <span>·</span>
+          <span>England · Virginia · Kentucky · Michigan</span>
+        </div>
+        <div class="header-actions">
+          <button class="btn-header is-accent" onclick="openContributeModal()">
+            <i data-lucide="feather" aria-hidden="true"></i>
+            <span>Submit Update / Story</span>
+          </button>
+          <button class="btn-header" onclick="window.print()">
+            <i data-lucide="printer" aria-hidden="true"></i>
+            <span>Print Keepsake</span>
+          </button>
+        </div>
+      </div>
+
+      <h1>The Holbrook Digital Family Museum: 1400s–2026</h1>
+      <p class="lede">
+        A curated family archive tracing ten documented generations from medieval English manors in Suffolk, Cheshire, and Warwickshire across the Appalachian frontier of Russell and Wise Counties, through the Carter County mountain vendetta and twentieth-century automotive migration, to our living Michigan, Virginia, and Tennessee branches today.
+      </p>
+
+      <!-- Global "Find Yourself" Search Bar -->
+      <div class="global-search-wrap" id="global-search-wrap">
+        <label class="global-search-label" for="global-search-input">Find Yourself or Any Ancestor Across All 7 Galleries</label>
+        <div class="global-search-input-row">
+          <i data-lucide="search" class="global-search-icon" aria-hidden="true"></i>
+          <input
+            type="text"
+            id="global-search-input"
+            class="global-search-input"
+            placeholder="Try: Roger, Tootsie, Will, Brian, Denise, Maw, Wilson, Coventry, Triplets..."
+            autocomplete="off"
+            oninput="handleGlobalSearch(this.value)"
+            onfocus="handleGlobalSearch(this.value)"
+          >
+          <button class="global-search-clear" id="global-search-clear" aria-label="Clear search" onclick="clearGlobalSearch()">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="global-search-results" id="global-search-results" role="listbox" aria-label="Search results"></div>
+      </div>
+
+      <div class="title-meta-strip">
+        <span>CATALOG: HFM-1086-2026</span>
+        <span>EXHIBITS: 7 CURATED GALLERIES</span>
+        <span>GENERATIONS DOCUMENTED: 10</span>
+        <span>PRIMARY PACKETS: 1–6A (469 ARCHIVAL SCANS)</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Multi-Page Tabbed Navigation -->
+  <nav class="gallery-nav-wrap" aria-label="Museum Exhibition Galleries">
+    <div class="gallery-nav" role="tablist">
+      <button class="tab-btn" role="tab" id="tab-btn-1" aria-selected="true" aria-controls="panel-1" onclick="switchExhibit(1)">
+        <i data-lucide="shield" aria-hidden="true"></i>
+        <span>1. Heraldry &amp; Origins</span>
+      </button>
+      <button class="tab-btn" role="tab" id="tab-btn-2" aria-selected="false" aria-controls="panel-2" onclick="switchExhibit(2)">
+        <i data-lucide="trees" aria-hidden="true"></i>
+        <span>2. Frontier Chronicles</span>
+      </button>
+      <button class="tab-btn" role="tab" id="tab-btn-3" aria-selected="false" aria-controls="panel-3" onclick="switchExhibit(3)">
+        <i data-lucide="scale" aria-hidden="true"></i>
+        <span>3. Lawmen &amp; Feud Era</span>
+      </button>
+      <button class="tab-btn" role="tab" id="tab-btn-4" aria-selected="false" aria-controls="panel-4" onclick="switchExhibit(4)">
+        <i data-lucide="mountain" aria-hidden="true"></i>
+        <span>4. Dry Fork Dynasties</span>
+      </button>
+      <button class="tab-btn" role="tab" id="tab-btn-5" aria-selected="false" aria-controls="panel-5" onclick="switchExhibit(5)">
+        <i data-lucide="factory" aria-hidden="true"></i>
+        <span>5. Michigan &amp; WWII</span>
+      </button>
+      <button class="tab-btn" role="tab" id="tab-btn-6" aria-selected="false" aria-controls="panel-6" onclick="switchExhibit(6)">
+        <i data-lucide="git-branch" aria-hidden="true"></i>
+        <span>6. Branch 9 &amp; Tree</span>
+      </button>
+      <button class="tab-btn" role="tab" id="tab-btn-7" aria-selected="false" aria-controls="panel-7" onclick="switchExhibit(7)">
+        <i data-lucide="map" aria-hidden="true"></i>
+        <span>7. Migration Atlas</span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="museum-main">
+
+    <!-- =========================================================
+         TAB 1: HERALDRY & ANCIENT ORIGINS
+         ========================================================= -->
+    <section id="panel-1" class="exhibit-panel is-active" role="tabpanel" aria-labelledby="tab-btn-1">
+      <div class="section-head">
+        <span class="label-voice">Gallery I · English Antiquity &amp; Onomastics (1086–1765)</span>
+        <h2>Heraldry, Topographical Etymology &amp; Medieval Shires</h2>
+        <p class="section-subtitle">
+          Examining the Anglo-Saxon origins of the Holbrook surname across five English shires, resolving historical misconceptions of Scottish heritage, and tracing the Cheshire progenitor line to colonial Virginia.
+        </p>
+      </div>
+
+      <div class="figure-grid">
+        <div class="figure-card">
+          <div class="figure-label">Earliest Toponym</div>
+          <div class="figure-value">1086 AD</div>
+          <div class="figure-note">Domesday Book (Suffolk &amp; Derby)</div>
+        </div>
+        <div class="figure-card">
+          <div class="figure-label">Old English Root</div>
+          <div class="figure-value">hol + brōc</div>
+          <div class="figure-note">"Brook running in a hollow"</div>
+        </div>
+        <div class="figure-card">
+          <div class="figure-label">Cheshire Stream</div>
+          <div class="figure-value">1249 AD</div>
+          <div class="figure-note">Holbroc at Frodsham, Weaver River</div>
+        </div>
+        <div class="figure-card">
+          <div class="figure-label">Oldest Western Line</div>
+          <div class="figure-value">1562–1638</div>
+          <div class="figure-note">Randel Holbrook I, Little Budworth</div>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div>
+          <article class="archival-card" style="margin-bottom: var(--space-lg);">
+            <div class="archival-card-head">
+              <h3>Onomastic Origins &amp; Refuting the Scottish Myth</h3>
+              <span class="stamp-tag is-green">Anglo-Saxon Origin</span>
+            </div>
+            <p>
+              Linguistic and medieval documentary evidence establishes that the surname <strong>Holbrook</strong> is strictly of English Anglo-Saxon origin, compounded from Old English <em>hol</em> ("deep" or "hollow") and <em>brōc</em> ("brook" or "stream"). Because medieval surnames frequently attached to physical landforms before standardized orthography emerged in the mid-eighteenth century, clerks and parish priests recorded the name across England under varied dialectal spellings—most notably <em>Holebroc</em>, <em>de Holebrok</em>, <em>Holbrooke</em>, <em>Holbrooks</em>, and, in Cheshire and Lancashire where Mercian regional speech persisted, <em>Houlbrook</em>.
+            </p>
+            <p>
+              Early twentieth-century family histories occasionally preserved an oral tradition attributing the name to an estate called <em>Holly Broke</em> (later <em>Holly Brook</em>) and sometimes conflated Appalachian Scotch-Irish settlement patterns with Scottish clan origins. Archival records refute a Scottish lineage: historic "Hollybrook" estates in County Wicklow (seat of the Hodson baronets), County Sligo (associated with the ffolliott and Phibbs families), and County Cork (associated with the Becher family) were Anglo-Irish landed seats founded in the seventeenth century or later, while Glasgow’s <em>Hollybrook Street</em> in Govanhill is a modern twentieth-century urban street name with no ancestral clan link.
+            </p>
+            <p>
+              In the American South and Midlands, Cheshire and Lancashire emigrants carried the <em>Houlbrook</em> and <em>Holbrook</em> variants across the Atlantic, giving rise to modern American surname branches including <em>Holbrook</em>, <em>Halbrook</em>, and <em>Halbrooks</em>. Meanwhile, the Somerset branch descended from <strong>William Holbrook</strong> of Glastonbury (whose will of December 11, 1625 left lands at Moorgate to his grandsons if his son John, born c. 1595, had perished abroad) furnished the 1635 New England emigrants whose descendants gave their name to Holbrook, Massachusetts.
+            </p>
+          </article>
+
+          <div class="section-head">
+            <span class="label-voice">Interactive Shire Gazetteer</span>
+            <h3>Five English Anchor Seats of the Surname</h3>
+          </div>
+          <div class="btn-row" id="shire-buttons"></div>
+          <div class="archival-card" id="shire-detail-box"></div>
+        </div>
+
+        <div>
+          <article class="archival-card">
+            <div class="archival-card-head">
+              <h3>Official Heraldic Arms</h3>
+              <span class="stamp-tag">1285 · 1619</span>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-secondary is-selected" id="coat-btn-richard" onclick="selectCoat('richard')">Sir Richard (1285)</button>
+              <button class="btn btn-secondary" id="coat-btn-john" onclick="selectCoat('john')">Sir John / Kent (1619)</button>
+            </div>
+            <div class="heraldry-stage">
+              <svg id="heraldic-svg" class="shield-svg" viewBox="0 0 180 220" role="img" aria-label="Holbrook Coat of Arms"></svg>
+              <div id="coat-blazon-title" style="font-family: var(--font-headline); font-weight: 700; font-size: 1.05rem;"></div>
+              <div id="coat-blazon-desc" style="font-size: 0.9rem; color: var(--on-surface-variant); margin-top: 0.35rem;"></div>
+            </div>
+            <p style="font-size: 0.9rem; color: var(--on-surface-variant);">
+              In medieval armor, a coat of arms served as individual battlefield identification rather than a universal family crest. Sir John de Holbrook added ten golden crosses crosslet to differentiate his shield from his father Sir Richard’s plain red chevron. Identical arms appear in the 1619 Heraldic Visitation of Kent for George Holbrook, confirming Suffolk-line continuity.
+            </p>
+          </article>
+        </div>
+      </div>
+
+      <div class="dossier" id="dossier-origins-hlc">
+        <button class="dossier-btn" aria-expanded="false" onclick="toggleDossier('dossier-origins-hlc')">
+          <span>
+            <span class="dossier-meta">Topographical Landscape &amp; Orthography · Coventry HLC Area 36</span>
+            Coventry’s Ancient Foleshill Fields &amp; Surname Spelling Evolution
+          </span>
+          <i data-lucide="chevron-down" class="dossier-chevron" aria-hidden="true"></i>
+        </button>
+        <div class="dossier-body">
+          <div class="card-grid" style="margin-bottom: 0;">
+            <div>
+              <h4 style="font-family: var(--font-headline); margin-bottom: 0.35rem;">Coventry Northwest Fringe (HLC Area 36)</h4>
+              <p style="font-size: 0.92rem;">
+                Just adjacent to Coventry’s northern ward of <strong>Holbrooks</strong> (historically part of Foleshill parish), Coventry Historic Landscape Characterisation Area 36 around <strong>145 Hollyfast Lane</strong>, Wall Hill Road, and former Brownshill Green preserves distinctive medieval and post-medieval agricultural morphology: long, narrow strip fields aligned NNE–SSW and enclosed by thick hedgerows and veteran trees, bordered on the north by 1930s ribbon development along Tamworth Road.
+              </p>
+            </div>
+            <div>
+              <h4 style="font-family: var(--font-headline); margin-bottom: 0.35rem;">Orthographic Shift Across Centuries</h4>
+              <ul class="gen-list">
+                <li><strong>1086–1285 (Norman &amp; Latin Charters):</strong> <em>Holebroc</em>, <em>de Holebrok</em>, <em>Holbroc</em>.</li>
+                <li><strong>1400s–1600s (Mercian / Cheshire Dialect):</strong> <em>Houlbrook</em> in Wybunbury and Lancashire parish registers prior to Samuel Johnson’s mid-1700s dictionary standardization.</li>
+                <li><strong>17th–20th Century (Transatlantic):</strong> Modern descendants in England use <em>Holbrook</em> and <em>Houlbrook</em>; in the United States, Cheshire-derived branches appear as <em>Holbrook</em>, <em>Halbrook</em>, and <em>Halbrooks</em>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gallery-pager">
+        <span class="label-voice">Gallery I of VII · Heraldry &amp; Ancient Origins</span>
+        <button class="btn btn-primary" onclick="switchExhibit(2)">
+          <span>Next: Gallery II — Frontier Chronicles</span>
+          <i data-lucide="arrow-right" aria-hidden="true"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TAB 2: FRONTIER CHRONICLES & LEGENDS
+         ========================================================= -->
+    <section id="panel-2" class="exhibit-panel" role="tabpanel" aria-labelledby="tab-btn-2">
+      <div class="section-head">
+        <span class="label-voice">Gallery II · Appalachian Settlement, Civic Order &amp; Blood Feud (1765–1880s)</span>
+        <h2>Frontier Chronicles &amp; Legends</h2>
+        <p class="section-subtitle">
+          Three foundational historical chapters from the Clinch River watershed and the Kentucky mountains: the 1815 herbal still tragedy, the 1856 founding of Wise County Court, and the full archival history of the Holbrook–Underwood Vendetta.
+        </p>
+      </div>
+
+      <div class="figure-grid">
+        <div class="figure-card">
+          <div class="figure-label">Clinch River Settlement</div>
+          <div class="figure-value">Post-1765</div>
+          <div class="figure-note">John Holbrook at Wheeler’s Ford, VA</div>
+        </div>
+        <div class="figure-card">
+          <div class="figure-label">Bull Run Estate</div>
+          <div class="figure-value">~700 Acres</div>
+          <div class="figure-note">Judge James Floyd Holbrook (1815–1892)</div>
+        </div>
+        <div class="figure-card">
+          <div class="figure-label">Wise County Founding</div>
+          <div class="figure-value">July 28, 1856</div>
+          <div class="figure-note">Order Book 1 · Four Judicial Oaths</div>
+        </div>
+        <div class="figure-card">
+          <div class="figure-label">Carter County War</div>
+          <div class="figure-value">1877–1880s</div>
+          <div class="figure-note">Holbrook–Underwood Vendetta</div>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <article class="archival-card" id="card-john-still">
+          <div class="archival-card-head">
+            <h3>Chapter B: Pioneer John Holbrook &amp; The 1815 Frontier Still Explosion</h3>
+            <span class="stamp-tag">Clinch River · 1815</span>
+          </div>
+          <p>
+            In the wake of the French and Indian War after 1765, three Holbrook brothers—<strong>Randolph</strong>, <strong>John</strong>, and <strong>William</strong>—migrated southwestward along the Great Valley corridor through the Shenandoah, Holston, Clinch, and Powell Valleys toward Daniel Boone’s trail at Cumberland Gap. While Randolph pushed onward into Kentucky and William’s frontier path remained unrecorded in the earliest family packet, <strong>John Holbrook</strong> anchored the direct Virginia line along the Clinch River near present-day Castlewood and Wheeler’s Ford (St. Paul) in Russell County, Virginia.
+          </p>
+          <p>
+            On his frontier tract—associated with subsistence farming and backcountry timber—John operated an outdoor copper whiskey still. On the isolated Appalachian frontier, distillation served dual purposes: preserving surplus grain and extracting medicinal mountain roots, barks, and herbs into household remedies. In <strong>1815</strong>, the outdoor still overheated and exploded. Severely burned in the burst, John Holbrook succumbed to his injuries, leaving behind a vigorous second generation:
+          </p>
+          <ul class="gen-list" style="margin-bottom: var(--space-md);">
+            <li><strong>Braddock Holbrook (b. Oct 9, 1787):</strong> Named in remembrance of General Edward Braddock’s campaign against Fort Duquesne; married Judith "Juda" Jordan, fathered fifteen children, and moved between West Virginia, Virginia, and Kentucky.</li>
+            <li><strong>Pleas (Pleasant) Holbrook (c. 1803–1885):</strong> Relocated westward into the Kentucky settlements.</li>
+            <li><strong>Robert Alford Holbrook Sr. (c. 1785 – Dec 22, 1849):</strong> Remained on the Russell County homestead with his wife Mary Elizabeth McCoy (1789 – Mar 27, 1864). From his first marriage came four notable sons: <strong>Alfred</strong> (minister on Lick Creek), <strong>John</strong> (Lick Creek), <strong>Squire</strong> (who migrated to Kentucky and fell in the dispute that ignited the Underwood feud), and direct ancestor <strong>James Floyd Holbrook</strong>.</li>
+          </ul>
+        </article>
+
+        <article class="archival-card" id="card-judge-james">
+          <div class="archival-card-head">
+            <h3>Chapter C: Judge James Floyd Holbrook &amp; The 1856 Wise County Bench</h3>
+            <span class="stamp-tag is-green">Order Book 1 · 1856</span>
+          </div>
+          <p>
+            Born September 5, 1815 at Castlewood, Russell County, <strong>James Floyd "Jimmy" Holbrook</strong> moved downriver to the Flatwoods and secured title to roughly <strong>700 acres</strong> at the strategic confluence of Bull Run Creek and the Clinch River (Carfax / Lipps District). In July 1837 he married <strong>Anna Frances "Fanny" Jordan</strong> (Dec 23, 1816 – Mar 25, 1887), sister of Benjamin Jordan; together they raised thirteen children, anchoring intermarriages across the Robinette, Stallard, and Kennedy clans.
+          </p>
+          <p>
+            When the Virginia General Assembly carved Wise County out of Russell, Lee, and Scott Counties in early 1856, the Bull Run estate shifted from Russell County’s outer margin to the administrative heart of the new jurisdiction. On <strong>Monday, July 28, 1856</strong>, local leaders assembled at the primitive Baptist Church serving as the temporary courthouse in Gladeville. As recorded in <em>Wise County Order Book 1</em>, James Holbrook and his fellow Justices of the Peace took four mandatory oaths:
+          </p>
+          <ol class="gen-list" style="margin-bottom: var(--space-md);">
+            <li>Oath to support the Constitution of the United States;</li>
+            <li>Oath of fidelity to the Commonwealth of Virginia;</li>
+            <li>Official oath prescribed by law against dueling;</li>
+            <li>General oath of judicial office.</li>
+          </ol>
+          <p>
+            Assigned to preside over the March 1857 quarterly court alongside Justice William Vance, Holbrook evaluated real estate, surveyed roads, and appraised estates. Aged forty-six at the outbreak of the Civil War in 1861, he served as Confederate recruiting and enrolling officer for Wise County while three of his own sons served in uniform. Following Reconstruction, on <strong>December 15, 1870</strong>, he convened with Francis B. Greear and M. T. Lipps as one of the first three public school trustees for Lipps District. He died February 14, 1892 at Carfax.
+          </p>
+        </article>
+      </div>
+
+      <!-- Chapter A: Interactive Chronicle of The Carter County War -->
+      <article class="archival-card is-conflict" id="card-carter-feud">
+        <div class="archival-card-head">
+          <div>
+            <span class="label-voice" style="color: var(--secondary);">Chapter A · Comprehensive Feud Monograph</span>
+            <h3>The Holbrook–Underwood Mountain Vendetta ("The Carter County War")</h3>
+          </div>
+          <span class="stamp-tag is-feud">Eastern Kentucky · 1865–1880s</span>
+        </div>
+        <p style="margin-bottom: var(--space-md);">
+          Among the deadliest post-Civil War Appalachian blood feuds, the Carter County War pitted the Holbrook and Stamper factions against the Underwood clan across Carter, Rowan, and Elliott Counties, Kentucky. Select any chronological stage below to examine the documented escalation, then expand the complete archival dossier and primary threat letter.
+        </p>
+
+        <div class="stage-list" id="feud-stage-buttons"></div>
+        <div id="feud-stage-detail" style="background: var(--background); border: var(--hairline); border-left: 3px solid var(--secondary); padding: var(--space-lg); margin-bottom: var(--space-lg);"></div>
+
+        <div class="dossier is-conflict" id="dossier-feud-letter">
+          <button class="dossier-btn" aria-expanded="false" onclick="toggleDossier('dossier-feud-letter')">
+            <span>
+              <span class="dossier-meta">Primary Archival Exhibit · Unsigned Warning Notice</span>
+              Verbatim Death Threat Sent to the Newspaper Correspondent
+            </span>
+            <i data-lucide="chevron-down" class="dossier-chevron" aria-hidden="true"></i>
+          </button>
+          <div class="dossier-body">
+            <p>
+              Following the siege of old George Underwood’s log "fort" and the execution of Jesse and George Underwood, the contemporary newspaper correspondent investigating the Carter County War received an unsigned handwritten note delivered to deter publication:
+            </p>
+            <blockquote class="source-quote">
+              “Sir:--- You ar hearby warn not to rite any more lies About the Holbrook party. you hav bi this act made yourselve frendlee to the --------------underwoods. you are marked Man from this day, and will be Shot as was the Rest.”
+              <cite>Anonymous warning letter to the Independent correspondent, Carter County, Kentucky (reproduced verbatim in historical feud accounts)</cite>
+            </blockquote>
+            <p>
+              Undeterred, the correspondent rode to the home of <strong>Frank McFarren</strong>—remembered as the lone local citizen who, alongside his daughter Agnes, braved the Holbrook death warning to attend the dead at the fort—and recorded eyewitness testimony from the surviving women inside the cabin.
+            </p>
+          </div>
+        </div>
+
+        <div class="dossier is-conflict" id="dossier-feud-monograph">
+          <button class="dossier-btn" aria-expanded="false" onclick="toggleDossier('dossier-feud-monograph')">
+            <span>
+              <span class="dossier-meta">Complete Historical Monograph · Unabridged Narrative</span>
+              Full Chronological History of the Carter County War (1865–1880s)
+            </span>
+            <i data-lucide="chevron-down" class="dossier-chevron" aria-hidden="true"></i>
+          </button>
+          <div class="dossier-body">
+            <p>
+              <strong>1. Origins Along the Border:</strong> Kentucky feud records identify Squire Holbrook as a great-grandson of John Henry Holbrook of North Carolina, whose son Robert Alford Holbrook returned to Virginia before Squire moved into Kentucky around the Civil War. After Squire impounded a neighbor’s stray horses that destroyed his cornfield and was fatally shot, his son Charles Holbrook tracked the killer across the mountains for days alongside friendly Native Americans; though the killer vanished permanently, hostility endured between local factions. Meanwhile, the Underwood brothers—veteran Union home guards who had once ridden thirty-five strong into Maysville at midday over the Flemingsburg pike to sack general stores and ride straight through a clothing house at Second and Market Streets—had gained notoriety as fearless marksmen.
+            </p>
+            <p>
+              <strong>2. From Owingsville Circus to the 1877 Ambush:</strong> In 1867 or 1868, during Old John Robinson’s circus in Owingsville (Bath County), Jesse Underwood fatally shot a young man named Trumbo in a bourbon-fueled barroom quarrel, took to the brush in Carter County, and eventually slipped away to Iowa. A decade later, in 1877, John Martin and John Taber were accused of horse theft and warned to leave the region. Invited by George Lewis Underwood to shelter at his home, Martin refused to flee; days later, George Lewis disregarded a similar notice and was shot from ambush in the bowels, surviving two years in agony as food passed through an open wound in his side.
+            </p>
+            <p>
+              <strong>3. Militia Intervention &amp; The Graveside Oath:</strong> Elvin Underwood and John Martin retreated into the mountain timber, exchanging deadly ambushes with the Stamper and Holbrook parties until Governor McCreary ordered state militia into Carter County. Returning from Iowa to stand with his kinsmen, Jesse Underwood survived a running shootout in Lewis County with Sheriff Hiram Worder’s posse (killing a young man named Ruggles, winning acquittal because the pursuers lacked a warrant, and then escaping Owingsville jail). After Elvin Underwood was assassinated in his cornfield in June and George Lewis died that August, the Underwood clan knelt beside George Lewis’s fresh grave half a mile from Morehead and swore a war of extermination.
+            </p>
+            <p>
+              <strong>4. September 5 &amp; The Siege of Fort Underwood:</strong> On Sunday, September 5, Squire V. Holbrook—who had led the ambush against George Lewis—walked with his son through dense undergrowth to catch horses when a Sharp’s rifle felled him. His son glimpsed Jesse Underwood peering from the brush in a black Prince Albert coat and slouch hat; the next morning, non-combatant William Underwood was bushwhacked near his home in retaliation. Soon afterward, on Friday the 10th, elderly George Underwood—scarred by twenty wounds over twenty-five years and blinded in one eye—heard a cap snap while carrying firewood at his log "fort" and took a ball through his right shoulder and arm. Holbrook riflemen threatened death to any physician who treated him; when Jesse rushed from the woods to aid his father, a concealed rifleman on the mountainside 100 yards away shot him fatally through the lung. Jesse expired Sunday morning to a three-gun salute from the brush, and Holbrook sentries forbade anyone from removing his body.
+            </p>
+            <p>
+              <strong>5. The Night Raid &amp; Breakdown of Civil Authority:</strong> Judge Warnock’s emergency order to Sheriff’s deputies drew only two volunteers out of sheer dread. The following night, fourteen or fifteen Holbrook partisans with blackened faces surrounded the fort asking for John Martin and Clarke White. Promising to spare old George’s life if he handed out his gun, they seized an old sword, six guns, three bowie knives, and several pistols, insulted the terrified women, uncovered Jesse’s decomposing corpse for coarse mockery, and then—asking old George to lean forward and show his shoulder wound—shot the unarmed veteran above the right breast, killing him within twenty minutes. Only brave neighbor Frank McFarren and his daughter Agnes defied the ban to reach the cabin, leaving Carter County paralyzed under armed threat while four surviving Underwood brothers in Illinois and the remote West were rumored to be returning.
+            </p>
+          </div>
+        </div>
+
+        <div class="dossier is-conflict" id="dossier-feud-biographies">
+          <button class="dossier-btn" aria-expanded="false" onclick="toggleDossier('dossier-feud-biographies')">
+            <span>
+              <span class="dossier-meta">Factional Dramatis Personae · Combatants &amp; Authorities</span>
+              Key Figures of the Holbrook, Stamper &amp; Underwood Factions
+            </span>
+            <i data-lucide="chevron-down" class="dossier-chevron" aria-hidden="true"></i>
+          </button>
+          <div class="dossier-body">
+            <div class="card-grid" style="margin-bottom: 0;">
+              <div>
+                <h4 style="font-family: var(--font-headline); margin-bottom: 0.35rem;">Holbrook &amp; Stamper Party</h4>
+                <ul class="gen-list">
+                  <li><strong>Squire Holbrook (son of Robert A.):</strong> Moved from Virginia to Kentucky; killed after penning a neighbor’s stray horses that ruined his cornfield.</li>
+                  <li><strong>Charles Holbrook:</strong> Son of Squire; tracked his father’s killer into the wilderness for days with friendly Native Americans; the killer vanished.</li>
+                  <li><strong>Squire V. Holbrook:</strong> Led the party that ambushed George Lewis Underwood; shot dead September 5 while catching horses with his son.</li>
+                  <li><strong>Stamper Partisans:</strong> Allied with the Holbrooks during the horse-theft dispute; lost two men in the early "Carter war" skirmishes.</li>
+                </ul>
+              </div>
+              <div>
+                <h4 style="font-family: var(--font-headline); margin-bottom: 0.35rem;">The Underwood Clan</h4>
+                <ul class="gen-list">
+                  <li><strong>Old George Underwood:</strong> Patriarch at the log "fort"; wounded twenty times over twenty-five years with one eye shot out, yet carried a rifle and two navy revolvers until murdered unarmed.</li>
+                  <li><strong>George Lewis Underwood:</strong> Sheltered John Martin; shot through the bowels from ambush and lingered two years in agony until his death August 24.</li>
+                  <li><strong>Jesse Underwood:</strong> Former Union home guard; killed Trumbo (1867/68), fled to Iowa, killed Ruggles in self-defense, escaped Owingsville jail, assassinated Squire V. Holbrook, and was mortally shot rushing to aid his father.</li>
+                  <li><strong>Elvin &amp; William Underwood:</strong> Elvin bushwhacked in his cornfield in June; William, who had remained neutral, assassinated the morning after Squire V. Holbrook’s death.</li>
+                  <li><strong>Alfred Underwood:</strong> Union home guard who rode through Maysville with 35 men; "went West" beyond the Mississippi with three brothers in Illinois.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <div class="gallery-pager">
+        <button class="btn btn-secondary" onclick="switchExhibit(1)">
+          <i data-lucide="arrow-left" aria-hidden="true"></i>
+          <span>Back: Gallery I — Heraldry</span>
+        </button>
+        <button class="btn btn-primary" onclick="switchExhibit(3)">
+          <span>Next: Gallery III — Lawmen &amp; Feud Era</span>
+          <i data-lucide="arrow-right" aria-hidden="true"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TAB 3: LAWMEN & FEUD ERA
+         ========================================================= -->
+    <section id="panel-3" class="exhibit-panel" role="tabpanel" aria-labelledby="tab-btn-3">
+      <div class="section-head">
+        <span class="label-voice">Gallery III · Wise County Law Enforcement &amp; Capital Justice (1838–1902)</span>
+        <h2>Sheriff Wilson Noah Holbrook &amp; Appalachian Outlaws</h2>
+        <p class="section-subtitle">
+          How the eldest son of Judge James Floyd Holbrook served sixteen years as Sheriff of Wise County during the turbulent coal-boom feud era, upholding statutory due process against lynch mobs and testifying in the Killing Rock Massacre trial.
+        </p>
+      </div>
+
+      <div class="figure-grid">
+        <div class="figure-card">
+          <div class="figure-label">Sheriff Tenure</div>
+          <div class="figure-value">16 Years</div>
+          <div class="figure-note">Multi-term Sheriff of Wise Co., VA</div>
+        </div>
+        <div class="figure-card">
+          <div class="figure-label">Memphis Extradition</div>
+          <div class="figure-value">1891</div>
+          <div class="figure-note">Capture of Talton "Bad Talt" Hall</div>
+        </div>
+        <div class="figure-card">
+          <div class="figure-label">Forensic Testimony</div>
+          <div class="figure-value">1892</div>
+          <div class="figure-note">Taylor v. Commonwealth (.75 Winchester)</div>
+        </div>
+        <div class="figure-card">
+          <div class="figure-label">Line-of-Duty Death</div>
+          <div class="figure-value">1902</div>
+          <div class="figure-note">Contracted smallpox nursing an inmate</div>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div>
+          <article class="archival-card" id="card-sheriff-wilson" style="margin-bottom: var(--space-lg);">
+            <div class="archival-card-head">
+              <h3>Chapter D: Sixteen Years Keeping the Peace in Wise County</h3>
+              <span class="stamp-tag is-green">1838–1902</span>
+            </div>
+            <p>
+              <strong>Wilson Noah Holbrook</strong> (1838–1902), eldest of the thirteen children born to Judge James Floyd Holbrook and Anna Frances Jordan, embodied the transition of Southwest Virginia from frontier settlement to industrial coal county. A Confederate veteran of the Civil War, Holbrook won repeated elections to serve sixteen years as Wise County’s chief law enforcement officer at a time when expanding rail lines, coal camps, and cross-border Kentucky vendettas strained civil authority.
+            </p>
+            <p>
+              His most celebrated operations intertwined with two figures who defined late-nineteenth-century Appalachian outlaw lore: <strong>Talton "Bad Talt" Hall</strong>—a boastful Kentucky gunman who once climbed a fence after a shooting, flapped his arms like a rooster, and proclaimed his own nickname—and <strong>Dr. Marshall B. "Doc" Taylor</strong>, the eccentric mountain physician and federal deputy known as the "Red Fox of the Black Mountains."
+            </p>
+          </article>
+
+          <div class="btn-row">
+            <button class="btn btn-secondary is-selected" id="case-btn-hall" onclick="selectCaseFile('hall')">Case I: 1891 Norton Depot Extradition</button>
+            <button class="btn btn-secondary" id="case-btn-taylor" onclick="selectCaseFile('taylor')">Case II: 1892 Killing Rock Trial</button>
+            <button class="btn btn-secondary" id="case-btn-sacrifice" onclick="selectCaseFile('sacrifice')">Case III: 1902 Smallpox Sacrifice</button>
+          </div>
+          <article class="archival-card" id="case-file-display"></article>
+        </div>
+
+        <div>
+          <article class="archival-card">
+            <div class="archival-card-head">
+              <h3>Chain of Custody &amp; Legal Precedent</h3>
+              <span class="stamp-tag">Appellate Record</span>
+            </div>
+            <p style="font-size: 0.92rem;">
+              In both the Bad Talt Hall extradition and the Killing Rock Massacre prosecution, Sheriff Wilson Noah Holbrook defended formal legal procedure over vigilante retaliation:
+            </p>
+            <ul class="gen-list" style="margin-bottom: var(--space-md);">
+              <li><strong>Eyewitness Testimony (Hylton Murder):</strong> Police Chief Enos Hylton’s wife Helen testified that after Hall shot her husband at 2:00 PM in the Norton railyard, Hylton told her, <em>"Helen it is a death shot this time,"</em> surviving only until 2:00 AM the next morning.</li>
+              <li><strong>Norton Depot Stand:</strong> When Squire Salyers—a close kinsman of Chief Hylton—slashed at the shackled Hall with a clasp knife on the depot platform, Holbrook’s officers subdued Salyers and secured Hall in Gladeville jail (renamed Wise in 1924).</li>
+              <li><strong>Winchester Affidavit:</strong> After Doc Taylor’s arrest for the 1892 ambush of Ira Mullins and four others at Killing Rock, jurors disassembled the .75-caliber Winchester rifle’s firing mechanism in deliberations. Holbrook’s sworn affidavit proved the plunger’s exact pre-trial state, upholding Taylor’s conviction in <em>Taylor v. Commonwealth</em>.</li>
+            </ul>
+            <blockquote class="source-quote" style="margin-bottom: 0;">
+              “Hall boasted later: ‘If I knew his purpose I could have killed him before he reached the top of the steps.’”
+              <cite>Jadon Gibson, The Fox and the Mountain, Part III (Wise County historical chronicle)</cite>
+            </blockquote>
+          </article>
+        </div>
+      </div>
+
+      <div class="dossier" id="dossier-sheriff-court">
+        <button class="dossier-btn" aria-expanded="false" onclick="toggleDossier('dossier-sheriff-court')">
+          <span>
+            <span class="dossier-meta">Primary Testimony &amp; Appellate Extracts · 1891–1892</span>
+            Eyewitness Testimony &amp; Taylor v. Commonwealth Evidentiary Record
+          </span>
+          <i data-lucide="chevron-down" class="dossier-chevron" aria-hidden="true"></i>
+        </button>
+        <div class="dossier-body">
+          <div class="card-grid" style="margin-bottom: 0;">
+            <div>
+              <h4 style="font-family: var(--font-headline); margin-bottom: 0.35rem;">Helen Hylton’s Trial Testimony (1891)</h4>
+              <blockquote class="source-quote" style="margin-top: 0;">
+                “He seemed to be suffering with the blood oozing out of his breast… When I first went to him after he was shot he said ‘Helen it is a death shot this time.’ He said that he wanted to go home when he died and then changed that saying he wanted to go to Heaven when he died.”
+                <cite>Helen Hylton, widow of Norton Police Chief Enos Hylton (quoted in The Courier News)</cite>
+              </blockquote>
+            </div>
+            <div>
+              <h4 style="font-family: var(--font-headline); margin-bottom: 0.35rem;">Taylor v. Commonwealth Appellate Findings (1892)</h4>
+              <p style="font-size: 0.92rem;">
+                In the appeal of Dr. Marshall B. "Doc" Taylor (page 114, <em>Taylor v. Commonwealth</em>), the court upheld both the admissibility of Taylor’s own mocking declarations regarding shots fired into Ira Mullins’s bed and the exclusion of uncommunicated third-party threats (Bill of Exception No. 2 concerning witness John H. Roberson). Combined with Sheriff Wilson Noah Holbrook’s sworn affidavit confirming the intact state of the .75-caliber Winchester rifle’s plunger prior to jury inspection, the verdict was affirmed.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gallery-pager">
+        <button class="btn btn-secondary" onclick="switchExhibit(2)">
+          <i data-lucide="arrow-left" aria-hidden="true"></i>
+          <span>Back: Gallery II — Frontier</span>
+        </button>
+        <button class="btn btn-primary" onclick="switchExhibit(4)">
+          <span>Next: Gallery IV — Dry Fork Dynasties</span>
+          <i data-lucide="arrow-right" aria-hidden="true"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TAB 4: THE DRY FORK DYNASTIES
+         ========================================================= -->
+    <section id="panel-4" class="exhibit-panel" role="tabpanel" aria-labelledby="tab-btn-4">
+      <div class="section-head">
+        <span class="label-voice">Gallery IV · Generation Four &amp; Sixteen Branches (1860–1993)</span>
+        <h2>The Dry Fork Dynasties: Squire Cowan &amp; Emily Holbrook</h2>
+        <p class="section-subtitle">
+          Documenting the union of Squire Cowan Holbrook and Emily Anna-Jane Derafield, their sixteen children born across three decades in Wise County, Virginia, and the remarkable stories of centenarian "Maw" Hall and the 1904 triplets.
+        </p>
+      </div>
+
+      <div class="figure-grid">
+        <div class="figure-card">
+          <div class="figure-label">Patriarch &amp; Matriarch</div>
+          <div class="figure-value">Sept 13, 1879</div>
+          <div class="figure-note">Squire (19) &amp; Emily (16), Wise Co., VA</div>
+        </div>
+        <div class="figure-card">
+          <div class="figure-label">Documented Offspring</div>
+          <div class="figure-value">16 Children</div>
+          <div class="figure-note">Born Dec 1877 – Sept 1907 (30-yr span)</div>
+        </div>
+        <div class="figure-card">
+          <div class="figure-label">Longevity Record</div>
+          <div class="figure-value">100 yrs, 9 mos</div>
+          <div class="figure-note">Martha Emeline "Maw" Hall (d. 1985)</div>
+        </div>
+        <div class="figure-card">
+          <div class="figure-label">Multiple Birth</div>
+          <div class="figure-value">Feb 8, 1904</div>
+          <div class="figure-note">Triplets: Jimmy, Ruby &amp; Jerry Cowan</div>
+        </div>
+      </div>
+
+      <div class="card-grid">
+        <article class="archival-card" id="card-squire-emily">
+          <div class="archival-card-head">
+            <h3>Parents: Squire Cowan &amp; Emily Derafield</h3>
+            <span class="stamp-tag is-green">Dry Fork, VA</span>
+          </div>
+          <p>
+            <strong>Squire Cowan Holbrook</strong> (Aug 3, 1860 – Mar 26, 1937), thirteenth child of Judge James Floyd Holbrook and Anna Frances Jordan, labored as a subsistence farmer and mountain timber worker at Dry Fork and Dwina Hollow in Lipps District, Wise County. On September 13, 1879, he married <strong>Emily Anna-Jane Derafield</strong> (Apr 15, 1863 – June 8, 1951), daughter of Civil War veteran David Charles Derifield (14th Kentucky Infantry) and Prudence Robinette (1841–1930).
+          </p>
+          <p>
+            Federal census schedules confirm their crowded, multi-generational household at Lipps District: eight children co-residing in 1900, nine in 1910, five in 1920, and two adult children remaining with their aging parents in 1930. Both rest in the Holbrook Family Cemetery at Dry Fork.
+          </p>
+        </article>
+
+        <article class="archival-card" id="card-maw-hall">
+          <div class="archival-card-head">
+            <h3>Centenarian Matriarch: Martha Emeline "Maw" Hall</h3>
+            <span class="stamp-tag">Branch 4 · 1884–1985</span>
+          </div>
+          <p>
+            Born December 18, 1884 in Wise County, <strong>Martha Emeline Holbrook Hall</strong>—affectionately revered as <em>"Maw"</em>—lived to <strong>100 years, 9 months, and 23 days</strong> before passing on October 11, 1985, standing as the longest-living Holbrook on record and the dedication honoree of the family genealogy volume. Married to Alfred H. Hall (1877–1946) on November 21, 1901, she bore eleven children.
+          </p>
+          <p>
+            Her son <strong>James William Hall</strong> was killed in action on <strong>August 6, 1944</strong> while serving in the U.S. Army during World War II, while her youngest son <strong>Fred Maynard Hall</strong> married family historian and author <strong>Alma Nadine Campbell Hall</strong> (daughter of Sylvia Telia Leola Belle Holbrook of Branch 5), preserving these family records for posterity.
+          </p>
+        </article>
+
+        <article class="archival-card" id="card-triplets">
+          <div class="archival-card-head">
+            <h3>The 1904 Triplets &amp; Census Cohorts</h3>
+            <span class="stamp-tag">Branches 13–15</span>
+          </div>
+          <p>
+            On <strong>February 8, 1904</strong>, Emily delivered triplets—<strong>Jimmy</strong>, <strong>Ruby</strong>, and <strong>Jerry Cowan Holbrook</strong>. Little Ruby survived just seven weeks (d. Mar 31, 1904, buried at Dry Fork). Jimmy became a coal miner in Coeburn, married Mahala Buchanan, and raised seven children before dying in 1951; Jerry Cowan married Mary Buchanan and raised six children before passing in 1944.
+          </p>
+          <p>
+            Across sixteen children, intense subdivision of Dry Fork farmland eventually compelled the middle and junior cohorts to seek industrial livelihoods beyond the Clinch River valley.
+          </p>
+        </article>
+      </div>
+
+      <div class="chart-box">
+        <div class="archival-card-head">
+          <div>
+            <span class="label-voice">Demographic Visualization · 1877–1993</span>
+            <h3>Birth Years &amp; Documented Lifespans of the 16 Dry Fork Branches</h3>
+          </div>
+          <span class="stamp-tag">Archival Chart</span>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="dryfork-chart" aria-label="Chart of lifespans for the 16 children of Squire Cowan Holbrook"></canvas>
+        </div>
+        <p style="font-size: 0.8rem; color: var(--on-surface-variant); margin-top: var(--space-sm);">
+          Source: Packet 1–6 individual family sheets and cemetery transcriptions. Silas Willard (b. 1892) and Dewey (b. 1907) omit death dates in surviving packet scans and are plotted by birth year only.
+        </p>
+      </div>
+
+      <div class="section-head" id="dryfork-roster-head">
+        <span class="label-voice">Complete Branch Directory · Packet 1–6 Records</span>
+        <h3>Interactive Roster of All 16 Children</h3>
+      </div>
+
+      <div class="filter-bar">
+        <div class="field-group">
+          <label for="branch-search">Search Name, Spouse, or Child</label>
+          <input type="text" id="branch-search" class="field-input" placeholder="e.g. Maw, Robinette, Triplet, Troy..." oninput="renderBranchesTable()">
+        </div>
+        <div class="field-group">
+          <label for="branch-cohort">Birth Cohort</label>
+          <select id="branch-cohort" class="field-select" onchange="renderBranchesTable()">
+            <option value="all">All Cohorts (1877–1907)</option>
+            <option value="senior">Senior Cohort (1877–1887)</option>
+            <option value="middle">Middle Cohort (1890–1898)</option>
+            <option value="junior">Junior Cohort (1900–1907)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="branch-region">Burial / Migration Corridor</label>
+          <select id="branch-region" class="field-select" onchange="renderBranchesTable()">
+            <option value="all">All Corridors</option>
+            <option value="va">Virginia (Dry Fork / Carfax / Coeburn)</option>
+            <option value="mi">Michigan (White Chapel, Troy)</option>
+            <option value="other">Tennessee / Indiana / Pending</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Child &amp; Vital Dates</th>
+              <th>Marriage(s) &amp; Burial</th>
+              <th>Documented Offspring &amp; Notes</th>
+            </tr>
+          </thead>
+          <tbody id="branches-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="dossier" id="dossier-discrepancy">
+        <button class="dossier-btn" aria-expanded="false" onclick="toggleDossier('dossier-discrepancy')">
+          <span>
+            <span class="dossier-meta">Archival Methodology · Packet Audit Log</span>
+            Primary Vital Sheet vs. 1997 Reunion Flyer Date Discrepancies
+          </span>
+          <i data-lucide="chevron-down" class="dossier-chevron" aria-hidden="true"></i>
+        </button>
+        <div class="dossier-body">
+          <ul class="gen-list">
+            <li><strong>Squire Cowan Holbrook DOB:</strong> Family Bible (Packet 1, p. 10) &amp; individual sheet (p. 16) establish <strong>August 3, 1860</strong>; the 1997 Reunion Flyer printed 1862.</li>
+            <li><strong>Sarah Melissa Holbrook DOB:</strong> Individual sheet (Packet 1, p. 44) records <strong>January 15, 1879</strong>; the 1997 Flyer lists January 5, 1878 (a typographical error only one month after sister Mary Frances).</li>
+            <li><strong>Ora Allen Holbrook DOB:</strong> Both individual sheets (Packet 5, p. 64 &amp; Packet 6, p. 3) confirm <strong>May 11, 1896</strong> vs. May 10, 1896 on the 1997 Flyer.</li>
+            <li><strong>1904 Triplets DOB:</strong> All three individual sheets (Packet 6, pp. 37, 75, 76) verify <strong>February 8, 1904</strong> (with Ruby dying Mar 31, 1904), correcting the 1997 Flyer’s 1905 typo.</li>
+            <li><strong>Missing / Cut-Off Scans:</strong> General Preston Holbrook’s birth day is clipped ("...6, 1890" vs. Jan 4, 1890 on flyer), and Silas Willard Holbrook’s branch (b. June 5, 1892) is absent from Packet 5 pending physical rescan.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="gallery-pager">
+        <button class="btn btn-secondary" onclick="switchExhibit(3)">
+          <i data-lucide="arrow-left" aria-hidden="true"></i>
+          <span>Back: Gallery III — Lawmen</span>
+        </button>
+        <button class="btn btn-primary" onclick="switchExhibit(5)">
+          <span>Next: Gallery V — Michigan &amp; WWII</span>
+          <i data-lucide="arrow-right" aria-hidden="true"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TAB 5: MICHIGAN AUTOMOTIVE MIGRATION & WWII
+         ========================================================= -->
+    <section id="panel-5" class="exhibit-panel" role="tabpanel" aria-labelledby="tab-btn-5">
+      <div class="section-head">
+        <span class="label-voice">Gallery V · Trans-Appalachian Exodus &amp; Transatlantic Reunion (1900–2026)</span>
+        <h2>Michigan Automotive Migration &amp; Wartime Coventry</h2>
+        <p class="section-subtitle">
+          Tracing Branch 9 (Ora A. Holbrook) northward along the US-23 "Hillbilly Highway" to Pontiac and Troy’s automotive plants, alongside Willard Floyd Holbrook’s wartime marriage to Una Cole in blitzed Coventry, England.
+        </p>
+      </div>
+
+      <div class="stage-list" id="phase-buttons"></div>
+      <div class="archival-card" id="phase-detail-box" style="margin-bottom: var(--space-xl);"></div>
+
+      <div class="split-grid">
+        <div>
+          <article class="archival-card" id="card-ora-branch9" style="margin-bottom: var(--space-lg);">
+            <div class="archival-card-head">
+              <h3>Branch 9: Ora Allen Holbrook &amp; Two Marriages</h3>
+              <span class="stamp-tag is-green">Dry Fork → Troy, MI</span>
+            </div>
+            <p>
+              Born May 11, 1896 at Dry Fork, Virginia, <strong>Ora A. (Allen) Holbrook</strong> (d. Mar 1, 1971) anchored the Michigan branch of Squire Cowan’s lineage, resting alongside his second wife and sons at <strong>White Chapel Memorial Cemetery in Troy, Michigan</strong> (where Branch 2’s Earnest Clayton Blevins and Branch 12’s Delia Holbrook Hedrick Hall are also buried).
+            </p>
+            <p>
+              From his first marriage to <strong>Lula Mae Hamm</strong> came two sons born in Coeburn, Virginia: <strong>Willard Floyd Holbrook</strong> (Oct 7, 1920 – Jan 17, 1973) and <strong>Roy Lee Holbrook</strong> (Feb 2, 1922 – 2008; married Elizabeth "Betty" Pate; retired from Detroit Steel Products; father of Roger, Kenneth, and Donald).
+            </p>
+            <p>
+              From Ora’s second marriage to <strong>Allie Jane Miner</strong> (1903–1992) came <strong>Pricilla Ann</strong> (died in infancy), <strong>Douglas Cowen Holbrook</strong> (Mar 31, 1934 – Nov 2026, last surviving sibling of Ora’s children; married Jackie Witzgall in Hazel Park, MI in 1961; Secretary-Treasurer, APWU; sons Douglas Brian and Kevin Michael), and <strong>Evelyn Holbrook Hall</strong> (Apr 8, 1936 – Mar 14, 2019; married Gene H. Hall; lived in Warren, MI; retired U.S. Postal Service; mother of Gene Allen "Tootsie" Hall).
+            </p>
+          </article>
+
+          <article class="archival-card">
+            <div class="archival-card-head">
+              <h3>Industrial Magnet: Fisher Body, Pontiac &amp; Troy</h3>
+              <span class="stamp-tag">Oakland County Boom</span>
+            </div>
+            <p>
+              During the mid-twentieth century, Appalachian migrants followed the <strong>US-23 "Hillbilly Highway"</strong> into Detroit, Flint, and Pontiac, Michigan. In Pontiac, the <strong>Fisher Body Corporation</strong>—founded by the seven Fisher brothers from Norwalk, Ohio, acquired by General Motors, expanded at Baldwin and Kennet Roads in 1922, and converted during World War II to manufacture 90mm anti-aircraft guns and five-inch naval gun mounts—offered steady assembly-line wages unavailable on subdivided Wise County hillside farms.
+            </p>
+            <p>
+              By the 1950s, industrial decentralization reshaped northern suburbs: Oakland County surged by <strong>300,000 residents</strong> in a single decade—the largest county growth in Michigan—incorporating fifteen new municipalities including the City of Troy in 1955. Subsequent generations settled into Keego Harbor, Sylvan Lake, Warren, Grand Blanc, and beyond—while others circled back south to Virginia and Tennessee.
+            </p>
+          </article>
+        </div>
+
+        <div>
+          <article class="archival-card" id="card-coventry-loop">
+            <div class="archival-card-head">
+              <h3>1940s Coventry: A 500-Year Historical Loop</h3>
+              <span class="stamp-tag">WWII · England → MI</span>
+            </div>
+            <p>
+              One of the most striking full-circle coincidences in the Holbrook archive occurred during World War II. Deployed overseas during wartime service, Virginia-born <strong>Willard Floyd Holbrook</strong> met and married <strong>Una Cole</strong> in <strong>Coventry, England</strong>.
+            </p>
+            <p>
+              Unknown to most mid-century travelers, Coventry’s ancient parish of Foleshill had borne the <em>Holbrook</em> name in St. Mary’s Priory agrarian surveys since the fourteenth century, evolving into Coventry’s modern northern ward of <strong>Holbrooks</strong>—adjacent to the rural northwest fringe along Tamworth Road and Wall Hill Road. Rebounding from severe wartime bombing, Coventry became the birthplace of Willard and Una’s eldest child, <strong>Shirley Ann Holbrook</strong> (born November 24, 1945), before the young family crossed the Atlantic to settle in Oakland County, Michigan.
+            </p>
+            <blockquote class="source-quote" style="margin-bottom: 0;">
+              “From medieval Foleshill tenants to a wartime marriage in Coventry, the lineage came full circle before putting down permanent roots in Michigan.”
+              <cite>Archival Synthesis · Packet 5, Coventry HLC &amp; Oakland County Records</cite>
+            </blockquote>
+          </article>
+        </div>
+      </div>
+
+      <div class="gallery-pager">
+        <button class="btn btn-secondary" onclick="switchExhibit(4)">
+          <i data-lucide="arrow-left" aria-hidden="true"></i>
+          <span>Back: Gallery IV — Dry Fork</span>
+        </button>
+        <button class="btn btn-primary" onclick="switchExhibit(6)">
+          <span>Next: Gallery VI — Branch 9 &amp; Family Tree</span>
+          <i data-lucide="arrow-right" aria-hidden="true"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TAB 6: BRANCH 9 COMPLETE DESCENDANT LEDGER & INTERACTIVE TREE
+         ========================================================= -->
+    <section id="panel-6" class="exhibit-panel" role="tabpanel" aria-labelledby="tab-btn-6">
+      <div class="section-head">
+        <span class="label-voice">Gallery VI · All Four Lines of Ora Allen Holbrook (Generations 5–10 · 1896–2026)</span>
+        <h2>Branch 9 Descendant Ledger &amp; Interactive Family Tree</h2>
+        <p class="section-subtitle">
+          Verified against official family obituaries and Packets 1–6a. Explore all four sibling lines descending from Ora Allen Holbrook (Willard Floyd, Roy Lee, Douglas Cowen, and Evelyn Hall)—whether via the interactive pedigree tree or the searchable descendant cards below.
+        </p>
+      </div>
+
+      <div class="figure-grid">
+        <div class="figure-card">
+          <div class="figure-label">Generation 5 Anchor</div>
+          <div class="figure-value">Ora A. Holbrook</div>
+          <div class="figure-note">1896–1971 · Dry Fork → Troy, MI</div>
+        </div>
+        <div class="figure-card">
+          <div class="figure-label">Generation 6 Lines</div>
+          <div class="figure-value">4 Sibling Lines</div>
+          <div class="figure-note">Willard · Roy Lee · Douglas · Evelyn</div>
+        </div>
+        <div class="figure-card">
+          <div class="figure-label">Documented Span</div>
+          <div class="figure-value">Gen 5 → Gen 10</div>
+          <div class="figure-note">6 living &amp; legacy generations</div>
+        </div>
+        <div class="figure-card">
+          <div class="figure-label">Spiritual Anchors</div>
+          <div class="figure-value">VA · MI · TN</div>
+          <div class="figure-note">Dry Fork · White Chapel · Castlewood</div>
+        </div>
+      </div>
+
+      <!-- Interactive Clickable Family Tree -->
+      <div class="tree-canvas" id="interactive-tree-section">
+        <div class="archival-card-head" style="margin-bottom: var(--space-lg);">
+          <div>
+            <span class="label-voice">Interactive Pedigree Explorer · Click Any Sibling Line</span>
+            <h3>The Ora Allen Holbrook Family Tree (Gen 5 → Gen 10)</h3>
+          </div>
+          <span class="stamp-tag is-green">Click to Inspect</span>
+        </div>
+
+        <div class="tree-trunk-box">
+          <span class="tree-trunk-sub">GENERATION 5 · 9TH CHILD OF SQUIRE COWAN &amp; EMILY HOLBROOK</span>
+          <h3>Ora Allen Holbrook (1896–1971)</h3>
+          <div style="font-size: 0.85rem; opacity: 0.92;">1st m. Lula Mae Hamm · 2nd m. Allie Jane Miner (1903–1992) · Buried White Chapel, Troy, MI</div>
+        </div>
+        <div class="tree-connector" aria-hidden="true"></div>
+
+        <div class="tree-gen6-grid" id="tree-gen6-nodes"></div>
+        <div class="tree-inspector" id="tree-inspector-panel"></div>
+      </div>
+
+      <!-- Searchable Descendant Ledger Cards -->
+      <div class="section-head" id="ledger-section-head">
+        <span class="label-voice">Searchable Archival Cards · Verified Obituary &amp; Binder Records</span>
+        <h3>Full Branch 9 Family Cards (All Sibling Lines)</h3>
+      </div>
+
+      <div class="filter-bar">
+        <div class="field-group">
+          <label for="ledger-search">Search Name, Spouse, or Cousin</label>
+          <input type="text" id="ledger-search" class="field-input" placeholder="e.g. Roger, Tootsie, Denise, Will, Brian, Pelshaw..." oninput="renderLedger()">
+        </div>
+        <div class="field-group">
+          <label for="ledger-line">Filter by Gen 6 Parent Line</label>
+          <select id="ledger-line" class="field-select" onchange="renderLedger()">
+            <option value="all">All 4 Lines of Ora A. Holbrook</option>
+            <option value="willard">Willard Floyd &amp; Una (Cole) Holbrook</option>
+            <option value="roy">Roy Lee &amp; Betty (Pate) Holbrook</option>
+            <option value="douglas">Douglas Cowen &amp; Jackie (Witzgall) Holbrook</option>
+            <option value="evelyn">Evelyn (Holbrook) &amp; Gene H. Hall</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="ledger-gen">Highlight Level</label>
+          <select id="ledger-gen" class="field-select" onchange="renderLedger()">
+            <option value="all">Standard View (All Generations)</option>
+            <option value="gen8">Highlight Next Generation (Cousins)</option>
+            <option value="gen9">Highlight Grandchildren &amp; Gen 10</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="ledger-container" class="card-grid"></div>
+
+      <div class="chart-box">
+        <div class="archival-card-head">
+          <div>
+            <span class="label-voice">Genealogical Summary · Verified Branch 9 Counts</span>
+            <h3>Documented Descendants Across Ora Allen Holbrook’s Four Lines</h3>
+          </div>
+          <span class="stamp-tag is-green">Verified Ledger</span>
+        </div>
+        <div class="chart-canvas-wrap" style="min-height: 290px; height: 300px;">
+          <canvas id="descendant-chart" aria-label="Bar chart of documented descendants across Ora Allen Holbrook's four lines"></canvas>
+        </div>
+      </div>
+
+      <div class="gallery-pager">
+        <button class="btn btn-secondary" onclick="switchExhibit(5)">
+          <i data-lucide="arrow-left" aria-hidden="true"></i>
+          <span>Back: Gallery V — Michigan &amp; WWII</span>
+        </button>
+        <button class="btn btn-primary" onclick="switchExhibit(7)">
+          <span>Next: Gallery VII — Migration Atlas</span>
+          <i data-lucide="arrow-right" aria-hidden="true"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TAB 7: INTERACTIVE TRANS-APPALACHIAN MIGRATION MAP
+         ========================================================= -->
+    <section id="panel-7" class="exhibit-panel" role="tabpanel" aria-labelledby="tab-btn-7">
+      <div class="section-head">
+        <span class="label-voice">Gallery VII · Vector Cartography &amp; Historical Waypoints (1562–2026)</span>
+        <h2>Interactive Trans-Appalachian &amp; Transatlantic Migration Atlas</h2>
+        <p class="section-subtitle">
+          Explore the geographic arc of the Holbrook lineage across six centuries—from Cheshire and Coventry in England to the Clinch River in Virginia, the Carter County feud corridor in Kentucky, industrial Oakland County, Michigan, and the modern Southern return to Virginia and Tennessee.
+        </p>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary is-selected" id="route-btn-all" onclick="filterMapRoute('all')">Full Transatlantic Arc (1562–2026)</button>
+        <button class="btn btn-secondary" id="route-btn-frontier" onclick="filterMapRoute('frontier')">Appalachian Frontier &amp; Feud (1765–1902)</button>
+        <button class="btn btn-secondary" id="route-btn-michigan" onclick="filterMapRoute('michigan')">WWII Coventry &amp; US-23 Migration (1930–2026)</button>
+      </div>
+
+      <div class="split-grid">
+        <div>
+          <div id="migration-map" role="region" aria-label="Interactive vector map of Holbrook migration routes"></div>
+          <p style="font-size: 0.8rem; color: var(--on-surface-variant); margin-top: var(--space-sm);">
+            Vector Basemap: Natural Earth &amp; U.S. Census TopoJSON (public domain). Scroll wheel zoom is disabled to prevent accidental scroll trapping; use the map +/- buttons or click any waypoint on the right to fly to its coordinates.
+          </p>
+        </div>
+
+        <div>
+          <div class="archival-card" style="margin-bottom: var(--space-md);" id="active-waypoint-card"></div>
+          <div class="label-voice" style="margin-bottom: var(--space-xs);">Historical Waypoints (Click to Inspect)</div>
+          <div class="waypoint-list" id="waypoint-list"></div>
+        </div>
+      </div>
+
+      <div class="gallery-pager">
+        <button class="btn btn-secondary" onclick="switchExhibit(6)">
+          <i data-lucide="arrow-left" aria-hidden="true"></i>
+          <span>Back: Gallery VI — Branch 9 &amp; Tree</span>
+        </button>
+        <button class="btn btn-primary" onclick="switchExhibit(1)">
+          <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+          <span>Return to Gallery I — Heraldry &amp; Origins</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Zero-Cost Family Contribution Modal -->
+  <div class="modal-backdrop" id="contribute-modal" role="dialog" aria-modal="true" aria-labelledby="contribute-title">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <span class="label-voice">Living Archive · Family Contributions</span>
+          <h3 id="contribute-title">Submit a Family Update, Photo Note, or Story</h3>
+        </div>
+        <button class="modal-close" aria-label="Close modal" onclick="closeContributeModal()">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <p style="font-size: 0.9rem; color: var(--on-surface-variant); margin-bottom: var(--space-md);">
+        Spot a missing birthday, a newer grandchild, a correction, or a favorite memory? Fill this out to format a clean archival note you can copy-paste straight into the family text thread or send by email.
+      </p>
+
+      <div class="field-group" style="margin-bottom: var(--space-sm);">
+        <label for="contrib-name">Your Name</label>
+        <input type="text" id="contrib-name" class="field-input" placeholder="e.g. Uncle Roger, Will Dyer, Brian Holbrook...">
+      </div>
+      <div class="field-group" style="margin-bottom: var(--space-sm);">
+        <label for="contrib-branch">Family Branch / Gallery</label>
+        <select id="contrib-branch" class="field-select">
+          <option value="Willard & Una Holbrook Line">Willard &amp; Una Holbrook Line</option>
+          <option value="Roy Lee & Betty Holbrook Line">Roy Lee &amp; Betty Holbrook Line</option>
+          <option value="Douglas & Jackie Holbrook Line">Douglas &amp; Jackie Holbrook Line</option>
+          <option value="Evelyn & Gene Hall Line">Evelyn &amp; Gene Hall Line</option>
+          <option value="Other Dry Fork Branch (16 Children)">Other Dry Fork Branch (16 Children)</option>
+          <option value="Historical Correction / Old Story">Historical Correction / Old Story</option>
+        </select>
+      </div>
+      <div class="field-group" style="margin-bottom: var(--space-md);">
+        <label for="contrib-note">Update, Correction, or Family Memory</label>
+        <textarea id="contrib-note" class="field-textarea" placeholder="Share exact names, dates, locations, or the story you want added to the museum..."></textarea>
+      </div>
+
+      <div class="btn-row" style="margin-bottom: 0;">
+        <button class="btn btn-primary" onclick="copyContribution()">
+          <i data-lucide="copy" aria-hidden="true"></i>
+          <span>Copy for Text / Messenger</span>
+        </button>
+        <button class="btn btn-secondary" onclick="emailContribution()">
+          <i data-lucide="mail" aria-hidden="true"></i>
+          <span>Open in Email App</span>
+        </button>
+      </div>
+      <div class="toast-note" id="contrib-toast"></div>
+    </div>
+  </div>
+
+  <footer class="museum-footer">
+    <p>
+      <strong>Archival Sources &amp; Provenance:</strong> Compiled and verified from <em>The Holbrook Family Tree</em> by Alma Nadine Campbell Hall (1993) across Packets 1–6a (469 archival scans including Family Bible records, individual vital sheets, and the 1997 Reunion Flyer audit), <em>Wise County Order Book 1</em> (July 28, 1856), <em>Taylor v. Commonwealth</em> appellate records, historical accounts of the Carter County Underwood–Holbrook Vendetta, Coventry Historic Landscape Characterisation (Area 36) and Foleshill parish records, Domesday Book &amp; Cheshire parish summaries, Fisher Body / Oakland County industrial histories, and verified family obituaries (Evelyn Holbrook Hall, 2019; Michael Jimmie Holbrook, Sept 4, 2024; Shirley Ann Doetsch, July 5, 2025; Douglas Cowen Holbrook, Nov 2026).
+    </p>
+  </footer>
+
+  <script>
+    /* =========================================================
+       VERIFIED ARCHIVAL DATA STORE
+       ========================================================= */
+
+    const SHIRES_DATA = [
+      {
+        id: `cheshire`,
+        name: `Cheshire (Wybunbury & Little Budworth)`,
+        dates: `1249 · 1562–1638 · 17th Century`,
+        variants: `Holbroc, Houlbrook, Holbrook`,
+        summary: `The <em>Holbroc</em> stream is recorded in Frodsham, Cheshire in 1249 flowing north to the Weaver River. Cheshire’s Mercian regional accent led parish clerks—especially in Wybunbury and Nantwich—to record the surname as <em>Houlbrook</em>. The Holbrook family of Cheshire served as minor gentry landowners, high sheriffs, and county commissioners in the Elizabethan era. The oldest documented western English lineage begins with <strong>Randel Holbrook I</strong> (b. 1562, Little Budworth; d. 1638, Cheshire) and Randel Holbrook II, whose seventeenth-century Wybunbury descendants crossed the Atlantic to Virginia (Stafford and Goochland Counties) before moving to Wilkes County, NC and Wise County, VA.`
+      },
+      {
+        id: `warwickshire`,
+        name: `Warwickshire (Coventry & Foleshill)`,
+        dates: `14th–15th Century · 1940s`,
+        variants: `Holbrook, Holbrooks`,
+        summary: `Fourteenth-century land surveys of St. Mary’s Priory document Holbrook tenant farmers in the ancient parish of Foleshill north of Coventry, named after streams feeding Springfield Brook and the River Sherbourne. Today the area remains the established Coventry municipal ward of <strong>Holbrooks</strong>, bordered near Brownshill Green and Tamworth Road by medieval and post-medieval strip fields. Five centuries later, Willard Floyd Holbrook married Una Cole in Coventry during World War II.`
+      },
+      {
+        id: `suffolk`,
+        name: `Suffolk (Babergh District)`,
+        dates: `1086 Domesday Book · 1285`,
+        variants: `Holebroc, de Holebrok`,
+        summary: `First entered in the 1086/1088 Domesday Book as <em>Holebroc</em>, Suffolk’s manor was the seat of <strong>Sir Richard de Holbrok</strong> (Steward to the King in 1285) and his son Sir John de Holbrook—bearers of the oldest official Holbrook coats of arms.`
+      },
+      {
+        id: `somerset`,
+        name: `Somerset (Glastonbury & Dundry)`,
+        dates: `1189 · 1625 · 1635`,
+        variants: `de Holebroc, Holbrooke`,
+        summary: `Recorded in the 1189 Glastonbury Abbey charters. William Holbrook of Glastonbury executed his will on December 11, 1625 mentioning his absent son John (born c. 1595) and grandsons Thomas Jr., Edmund Tylye, and Clement Weaver Jr. Somerset emigrants sailed to Massachusetts Bay in 1635, giving their name to Holbrook, Massachusetts.`
+      },
+      {
+        id: `derbyshire`,
+        name: `Derbyshire (Amber Valley / Belper)`,
+        dates: `1088 Domesday · 13th Century`,
+        variants: `Holbrook, Holbrooks, Hullbrook`,
+        summary: `Documented in the 1088 Domesday Book and thirteenth-century Derbyshire Tax Rolls as a rural manor held by minor English gentry, where the pluralized spelling <em>Holbrooks</em> persisted.`
+      }
+    ];
+
+    const FEUD_STAGES = [
+      {
+        num: `Stage I`,
+        title: `The Frontier Spark`,
+        subtitle: `Squire & Charles Holbrook in Early Kentucky`,
+        body: `Squire Holbrook (recorded in Kentucky feud traditions as a great-grandson of John Henry Holbrook of North Carolina and son of Robert Alford Holbrook of Virginia) migrated into Kentucky around the Civil War era. After penning a neighbor’s stray horses that ruined his cornfield, Squire was shot and killed. His son Charles Holbrook enlisted friendly Native Americans to track the murderer across the wilderness for several days; the killer vanished and was never seen again, planting deep blood hostility along the mountain border.`
+      },
+      {
+        num: `Stage II`,
+        title: `1877 Ambush`,
+        subtitle: `George Lewis Underwood & John Martin`,
+        body: `After the Civil War—during which Union home guards Jesse and Alfred Underwood staged daring raids including a midday ride of thirty-five horsemen through a Maysville clothing store—Jesse killed a man named Trumbo at a circus in Owingsville (1867/68) and fled to Iowa. In 1877, horse-theft accusations targeted John Martin and John Taber. When warned to leave, Martin accepted refuge at the house of George Lewis Underwood, who likewise ignored his own threat notice. Days later, an unseen assassin shot George Lewis Underwood through the bowels, leaving an open wound in his side through which food passed for two agonizing years.`
+      },
+      {
+        num: `Stage III`,
+        title: `The Carter War`,
+        subtitle: `Militia, Cornfield Murder & Graveside Oath`,
+        body: `Elvin Underwood and John Martin "took to the bush." Two men of the allied Stamper party were killed, followed by an Underwood brother and partisan. Governor McCreary dispatched Kentucky state militia to restore fragile order. Jesse returned from Iowa, survived a shootout in Lewis County with Sheriff Hiram Worder (killing young Ruggles and winning acquittal for lack of a warrant), and escaped Owingsville jail. In June, Elvin Underwood was shot dead in his cornfield. When George Lewis finally died on Sunday, August 24 and was buried half a mile from Morehead in Rowan County, the Underwood clan knelt beside his grave and swore extermination.`
+      },
+      {
+        num: `Stage IV`,
+        title: `Sept 5 & 6`,
+        subtitle: `Squire V. Holbrook & William Underwood`,
+        body: `On Sunday, September 5, <strong>Squire V. Holbrook</strong>—who had led the party that shot George Lewis—walked with his son down a brush-choked path toward a field to catch horses. A Sharp’s rifle cracked from the undergrowth, killing Squire V. on the spot. Turning toward the smoke, his son recognized the face of <strong>Jesse Underwood</strong> peering through the bushes in a black Prince Albert coat and slouch hat before vanishing. Word spread instantly; the very next morning, <strong>William Underwood</strong>—a brother who had never participated in the feud—was bushwhacked and killed near his home.`
+      },
+      {
+        num: `Stage V`,
+        title: `Siege of the Fort`,
+        subtitle: `Old George & Jesse Underwood Shot`,
+        body: `Old George Underwood—a scarred veteran wounded twenty times over twenty-five years with one eye shot out—guarded his log "fort" at the mountain foot with a rifle and two navy revolvers. On Friday afternoon the 10th, while gathering firewood in his yard, he heard a cap snap and took a rifle ball through his right shoulder and arm. The Holbrook faction threatened summary death to any doctor or citizen who rendered aid. Hastening from the woods to assist his father, Jesse Underwood was shot mortally through the lung from a mountainside 100 yards off as he stepped through the cabin door. He died Sunday morning as concealed Holbrook riflemen fired a three-gun salute and forbade anyone from removing his corpse for burial.`
+      },
+      {
+        num: `Stage VI`,
+        title: `Night Assault`,
+        subtitle: `Blackened Faces & Final Execution`,
+        body: `Despite Judge Warnock’s protection order, terror paralyzed the sheriff’s posse—only two citizens responded. The night before Frank McFarren and his daughter Agnes bravely walked to the fort, fourteen or fifteen Holbrook partisans with blackened faces surrounded the cabin demanding John Martin and Clarke White. Promising to spare old George’s life if he surrendered his arms, they confiscated six guns, an old sword, three bowie knives, and pistols. Inside, they insulted the women and pulled the cloth from Jesse’s decomposing face. As they prepared to leave, one asked old George to show where he was wounded; as the unarmed elder leaned forward, another raised his gun and shot him above the right breast, killing him within twenty minutes.`
+      }
+    ];
+
+    const CASE_FILES = {
+      hall: {
+        title: `Case File I: The 1891 Extradition of Talton "Bad Talt" Hall`,
+        badge: `Norton Depot · 1891`,
+        body: `<p>After shooting Wise County Police Chief <strong>Enos Hylton</strong> in the Norton railyard at 2:00 PM (leaving Hylton to die at 2:00 AM the next morning), Kentucky feudist Talton "Bad Talt" Hall fled through Lee County and Middlesboro to Memphis, Tennessee. Traced through a female acquaintance by Dr. Marshall B. "Doc" Taylor, Hall was decoyed into arrest by Memphis detectives on a fictitious Mississippi misdemeanor before learning he faced a Virginia capital murder warrant.</p><p><strong>Sheriff Wilson Noah Holbrook</strong> and Doc Taylor traveled to Memphis to bring Hall back by rail. As the train pulled into Norton Depot, a furious crowd waited to lynch the prisoner. Doc Taylor stepped off with a heavy pistol in each hand while Sheriff Holbrook and his deputies flanked the shackled Hall. When Chief Hylton’s kinsman <strong>Squire Salyers</strong> lunged forward slashing with a clasp knife, Holbrook’s officers instantly subdued Salyers, dispersed the mob, and locked Hall safely inside Gladeville jail—preserving due process for Wise County’s first legal execution by hanging.</p>`
+      },
+      taylor: {
+        title: `Case File II: The 1892 Killing Rock Massacre & Taylor v. Commonwealth`,
+        badge: `Appellate Record · 1892`,
+        body: `<p>In an ironic reversal shortly after Hall’s capture, Sheriff Holbrook’s former extradition ally—Dr. Marshall B. "Doc" Taylor, the "Red Fox of the Black Mountains"—was arrested for leading the <strong>1892 Killing Rock Massacre</strong>, an ambush that killed Ira Mullins and four companions.</p><p>During Taylor’s capital murder trial (<em>Taylor v. Commonwealth</em>), jurors inspecting the murder weapon—a .75-caliber Winchester rifle—disassembled its firing mechanism inside the jury room. Defense counsel moved to set aside the guilty verdict, alleging improper tampering with evidence. <strong>Sheriff Wilson Noah Holbrook</strong> submitted decisive sworn affidavits establishing the exact physical condition and alteration of the rifle’s plunger prior to deliberations, securing the evidentiary chain of custody that affirmed Taylor’s conviction and eventual execution.</p>`
+      },
+      sacrifice: {
+        title: `Case File III: Sixteen Years of Service & 1902 Line-of-Duty Death`,
+        badge: `In Memoriam · 1902`,
+        body: `<p>Serving sixteen years across multiple terms as Wise County Sheriff, Wilson Noah Holbrook bridged the rough justice of mountain feuds and modern courtroom administration. His service ended not by gunfire, but by compassion in the county jail: in <strong>1902</strong>, Sheriff Holbrook contracted <strong>smallpox</strong> while personally nursing a stricken inmate and died in the line of duty at age sixty-four.</p>`
+      }
+    };
+
+    const DRY_FORK_BRANCHES = [
+      { num: 1, name: `Mary Frances Holbrook Robinette`, birthYear: 1877, deathYear: 1968, dob: `Dec 5, 1877`, dod: `July 31, 1968`, cohort: `senior`, region: `other`, spouse: `Alvin Lee "Colonel" Robinette (m. July 28, 1896, Coeburn, VA)`, burial: `Swingle Cemetery, Unicoi, TN`, children: `10 children: Millie, Emma, Elsie, Dewey, Edison, Audrey, Kenneth, Roy, Ruth Anna (twin to Roy, d. Oct 17, 1918), Rozell.` },
+      { num: 2, name: `Sarah Melissa Holbrook Blevins Carroll`, birthYear: 1879, deathYear: 1968, dob: `Jan 15, 1879`, dod: `Aug 30, 1968`, cohort: `senior`, region: `other`, spouse: `1st m. John Lilburn Blevins (Apr 27, 1898); 2nd m. Mr. Carroll`, burial: `I.O.O.F. Cemetery, Pennville, IN`, children: `10 children: Wiley Lee, Bessie Lura, Benjamin Harrison, Earnest Clayton (buried White Chapel, Troy, MI), Alberta Lillian, Edna Lillybelle, James Cowan, Emma Gertrude, Ruby Elizabeth, Edward Vandoff.` },
+      { num: 3, name: `Nannie Elizabeth Holbrook Robinette`, birthYear: 1882, deathYear: 1968, dob: `Dec 16, 1882`, dod: `Jan 20, 1968`, cohort: `senior`, region: `va`, spouse: `George Preston Robinette (brother of Alvin Lee Robinette)`, burial: `Robinette Family Cemetery, Carfax, VA`, children: `11 children: Hansford, Sylva, Rollie, Alma, Cecil, Larsen, Estelle, Calvin, Landon, Fonda, Effie.` },
+      { num: 4, name: `Martha Emeline Holbrook Hall ("Maw")`, birthYear: 1884, deathYear: 1985, dob: `Dec 18, 1884`, dod: `Oct 11, 1985`, cohort: `senior`, region: `va`, spouse: `Alfred H. Hall (m. Nov 21, 1901)`, burial: `Holbrook Family Cemetery, Dry Fork, VA`, children: `11 children: Arlena Bertha, Hattie Elizabeth, Roma Jessie, Merrie Nannie, Milburn Wilson, Arnold Willie, Ora Willard, James William (KIA Aug 6, 1944, WWII), Ashbia Emery Jackson, Elsie Mae Rose, Fred Maynard (m. author Alma Nadine Campbell). Longest-living Holbrook (100y 9m 23d).` },
+      { num: 5, name: `Andrew Jackson Holbrook`, birthYear: 1887, deathYear: 1965, dob: `Jan 3, 1887`, dod: `Oct 19, 1965`, cohort: `senior`, region: `va`, spouse: `Martha Suzanne Stallard (m. Aug 7, 1907)`, burial: `Stallard Cemetery, Dry Fork, VA`, children: `6 children: Goldie Melinda, Sylvia Telia Leola Belle (mother of author Alma Nadine Campbell Hall), William Harrison, Zelda Alvonia, Della Mae, Walker John Fredrick.` },
+      { num: 6, name: `General Preston Holbrook`, birthYear: 1890, deathYear: 1960, dob: `Jan 1890 (4 or ...6)`, dod: `Nov 18, 1960`, cohort: `middle`, region: `va`, spouse: `1st m. Pacific Cole (d. Dec 1945); 2nd m. Nora Jordan`, burial: `Temple Hill Cemetery, Castlewood, VA`, children: `Original scan edge cut off; pending physical rescan.` },
+      { num: 7, name: `Silas Willard Holbrook`, birthYear: 1892, deathYear: null, dob: `June 5, 1892`, dod: `Unrecorded in Packet 5`, cohort: `middle`, region: `other`, spouse: `Pending physical check`, burial: `Pending physical check`, children: `Confirmed on 1997 Reunion Flyer; entire branch missing from Packet 5 scans.` },
+      { num: 8, name: `Ezra Ervin Holbrook`, birthYear: 1894, deathYear: 1984, dob: `Feb 1, 1894`, dod: `Sept 14, 1984`, cohort: `middle`, region: `va`, spouse: `1st m. Zadie Hash (d. Nov 28, 1971); 2nd m. Zeldo Brown at age 80`, burial: `Holbrook Family Cemetery, Dry Fork, VA`, children: `1 son: John Jr. Holbrook (d. Sept 29, 1962).` },
+      { num: 9, name: `Ora A. (Allen) Holbrook`, birthYear: 1896, deathYear: 1971, dob: `May 11, 1896`, dod: `Mar 1, 1971`, cohort: `middle`, region: `mi`, spouse: `1st m. Lula Mae Hamm; 2nd m. Allie Jane Miner (1903–1992)`, burial: `White Chapel Memorial Cemetery, Troy, MI`, children: `By Lula Mae: Willard Floyd (1920–1973, m. Una Cole in Coventry), Roy Lee (1922–2008, Detroit Steel Products; father of Roger, Kenneth & Donald). By Allie Jane: Pricilla Ann (infancy), Douglas Cowen (1934–Nov 2026), Evelyn Holbrook Hall (1936–2019, mother of Gene Allen "Tootsie" Hall).` },
+      { num: 10, name: `Eva Prudence Holbrook Davis`, birthYear: 1898, deathYear: 1953, dob: `Apr 5, 1898`, dod: `Dec 3, 1953`, cohort: `middle`, region: `va`, spouse: `Willie Arnold Davis (1893–1982)`, burial: `Wise County / Regional VA records`, children: `2 children: Samuel Cowan (stillborn 1932), Jerry Davis (b. June 17, 1933).` },
+      { num: 11, name: `Melvina Holbrook Babbs Salyers`, birthYear: 1900, deathYear: 1993, dob: `May 10, 1900`, dod: `Apr 5, 1993`, cohort: `junior`, region: `va`, spouse: `1st m. Floyd Babbs (d. 1969); 2nd m. Milburn Salyers (d. 1974)`, burial: `Holbrook Family Cemetery, Dry Fork, VA`, children: `Lived nearly 93 years; maintained Dry Fork ties.` },
+      { num: 12, name: `Delia Malinda Florence Holbrook Hedrick Hall`, birthYear: 1902, deathYear: 1989, dob: `May 11, 1902`, dod: `June 23, 1989`, cohort: `junior`, region: `mi`, spouse: `1st m. Martin Alexander Hedrick (1876–1957); 2nd m. Haddie Hall`, burial: `White Chapel Memorial Cemetery, Troy, MI`, children: `3 children: Myrtle Lucille, Arnold Lee, Infant.` },
+      { num: 13, name: `Jimmy Holbrook (Triplet)`, birthYear: 1904, deathYear: 1951, dob: `Feb 8, 1904`, dod: `May 21, 1951`, cohort: `junior`, region: `va`, spouse: `Mahala Buchanan (m. May 21, 1925)`, burial: `Greear Cemetery, Coeburn, VA`, children: `Coal miner; 7 children: Virginia Lee, Esther Jean, Helen Gay, B. Joe, Elizabeth Rebecca, Jack Edward, Carolyn Sue.` },
+      { num: 14, name: `Ruby Holbrook (Triplet)`, birthYear: 1904, deathYear: 1904, dob: `Feb 8, 1904`, dod: `Mar 31, 1904`, cohort: `junior`, region: `va`, spouse: `Unmarried (Infant)`, burial: `Holbrook Family Cemetery, Dry Fork, VA`, children: `Survived 7 weeks after the February 8, 1904 triplet birth.` },
+      { num: 15, name: `Jerry Cowan Holbrook (Triplet)`, birthYear: 1904, deathYear: 1944, dob: `Feb 8, 1904`, dod: `Aug 9, 1944`, cohort: `junior`, region: `va`, spouse: `Mary Buchanan (m. Dec 17, 1924)`, burial: `Buchanan Cemetery, Coeburn, VA`, children: `6 children: Jerry Cowan Jr. (d. Apr 10, 1975), Edith, Elton, Ethel, Betty, Nell.` },
+      { num: 16, name: `Dewey Holbrook`, birthYear: 1907, deathYear: null, dob: `Sept 6, 1907`, dod: `Unrecorded in Packet`, cohort: `junior`, region: `va`, spouse: `Pending full scan verification`, burial: `Holbrook Family Cemetery, Dry Fork, VA`, children: `Youngest of the sixteen children of Squire Cowan & Emily Holbrook.` }
+    ];
+
+    const MIGRATION_PHASES = [
+      {
+        num: `Phase I`,
+        years: `1860–1900`,
+        title: `Agrarian Isolation`,
+        desc: `Rooted in Dry Fork and Dwina Hollow, Wise County, Virginia. Squire Cowan Holbrook and Emily Derafield sustained a household of sixteen children through subsistence mountain farming, corn cultivation, livestock, and timber labor along the Clinch River watershed.`
+      },
+      {
+        num: `Phase II`,
+        years: `1900–1930`,
+        title: `Rail & Coal Transition`,
+        desc: `The Clinchfield Railroad pushed through Dwina Hollow—carving the Holbrook Tunnel—while regional coal camps expanded. Subdivision of ancestral Dry Fork acreage across sixteen heirs became economically unsustainable, initiating outward mobility.`
+      },
+      {
+        num: `Phase III`,
+        years: `1930–1965`,
+        title: `Hillbilly Highway & WWII`,
+        desc: `Ora Allen Holbrook’s family moved northward along US-23 to Pontiac and Detroit automotive hubs (Fisher Body and Detroit Steel Products), while Willard Floyd Holbrook served overseas in WWII, marrying Una Cole in Coventry, England before returning to Michigan.`
+      },
+      {
+        num: `Phase IV`,
+        years: `1965–2026`,
+        title: `Suburban & Regional Roots`,
+        desc: `Anchored across Troy, Keego Harbor, Sylvan Lake, Warren, Grand Blanc, and Erie in Michigan—while branches also returned south to Coeburn and Fredericksburg, Virginia, and Cosby, Tennessee—Generations 6 through 10 built careers in auto manufacturing, postal leadership, and modern industry.`
+      }
+    ];
+
+    /* Generation 6 Interactive Tree Nodes (All 4 Lines of Ora Allen Holbrook) */
+    const BRANCH9_GEN6_LINES = [
+      {
+        id: `willard`,
+        name: `Willard Floyd Holbrook`,
+        spouse: `m. Una Cole (Coventry, England)`,
+        dates: `Oct 7, 1920 – Jan 17, 1973`,
+        mother: `Son of Ora A. & Lula Mae Hamm`,
+        anchor: `White Chapel Cemetery, Troy, MI`,
+        summary: `Born in Coeburn, VA; served overseas in WWII where he married Una Cole in Coventry, England—unknowingly looping the family line back to the ancient English city tied to the Holbrook name since the 1300s. Settled in Oakland County, MI with four children.`,
+        childrenSummary: `4 Gen-7 Children: Shirley Ann (1945–2025), Gary Silas (1948–c. 2021), Doreen Lula Mae (b. 1949), Michael Jimmie (1952–2024).`
+      },
+      {
+        id: `roy`,
+        name: `Roy Lee Holbrook`,
+        spouse: `m. Elizabeth "Betty" Pate (1928–1988)`,
+        dates: `Feb 2, 1922 – 2008`,
+        mother: `Son of Ora A. & Lula Mae Hamm`,
+        anchor: `White Chapel Cemetery, Troy, MI · Coeburn, VA`,
+        summary: `Born in Coeburn, VA; married Elizabeth "Betty" Pate on Jan 13, 1947 in Whitesburg, KY. Retired from Detroit Steel Products and later returned to Coeburn, VA. Father of three sons who bridged Michigan, Tennessee, and beyond.`,
+        childrenSummary: `3 Gen-7 Children: Roger Richard (b. 1953), Kenneth Lee (b. 1955), Donald Floyd (b. 1962).`
+      },
+      {
+        id: `douglas`,
+        name: `Douglas Cowen Holbrook`,
+        spouse: `m. Jackie Witzgall (m. Apr 29, 1961)`,
+        dates: `Mar 31, 1934 – Nov 2026`,
+        mother: `Son of Ora A. & Allie Jane Miner`,
+        anchor: `Hazel Park, MI → Fredericksburg, VA`,
+        summary: `Born at Dry Fork, VA; married Jackie Witzgall in Hazel Park, MI. Served nationally as Secretary-Treasurer of the American Postal Workers Union (APWU) and resided in Fredericksburg, VA. Remembered as the last surviving sibling of Ora’s children.`,
+        childrenSummary: `2 Gen-7 Sons: Douglas Brian Holbrook & Kevin Michael Holbrook.`
+      },
+      {
+        id: `evelyn`,
+        name: `Evelyn Holbrook Hall`,
+        spouse: `m. Gene H. Hall (m. Dec 23, 1955)`,
+        dates: `Apr 8, 1936 – Mar 14, 2019`,
+        mother: `Daughter of Ora A. & Allie Jane Miner`,
+        anchor: `Warren, MI → Coeburn, VA (Temple Hill Memorial Park)`,
+        summary: `Born in Johnson City, TN; resided in Warren, MI and retired from the U.S. Postal Service in 1992 before returning to Coeburn, VA, where she was active in Midway Church. Mother of Gene Allen "Tootsie" Hall.`,
+        childrenSummary: `1 Gen-7 Son: Gene Allen "Tootsie" Hall (m. Missie Boggs-Hall, Coeburn, VA).`
+      }
+    ];
+
+    /* Complete Verified Branch 9 Cards (Generations 7–10) */
+    const DESCENDANT_BRANCHES = [
+      {
+        id: `shirley`,
+        parentLine: `willard`,
+        parentLabel: `Willard Floyd & Una (Cole) Holbrook`,
+        name: `Shirley Ann (Holbrook) Doetsch`,
+        dates: `Nov 24, 1945 – July 5, 2025`,
+        badge: `Coventry War Baby`,
+        bio: `Born in Coventry, England right after WWII before crossing the Atlantic to Michigan; later lived at Beaver Lake / Hillman, MI. Married first Thomas Dyer, and second James Doetsch (Aug 5, 1980 – Dec 23, 2021).`,
+        spouses: `1st m. Thomas Dyer · 2nd m. James Doetsch`,
+        gen8: [
+          { name: `Will Dyer`, spouse: `m. Debbie`, note: `Son (Generation 8)` },
+          { name: `Scott Dyer`, spouse: `m. Terrie`, note: `Son (Generation 8)` },
+          { name: `William Doetsch`, spouse: `m. Heather`, note: `Stepson (Blended family)` },
+          { name: `Jamie Doetsch`, spouse: `m. Tracy Alt`, note: `Stepson (Blended family)` },
+          { name: `Julie Selby`, spouse: `Stepdaughter`, note: `Blended family` }
+        ],
+        gen9Count: 10,
+        gen10Count: 10,
+        gen9Names: [`Becca (Jack)`, `Veronica`, `Brandi (Nick)`, `Krysta (Ian)`, `Andrew (Angela)`, `Alex (Lauren)`, `Addy`, `Amanda (James)`, `Kailee`, `Shane`],
+        gen10Names: [`Emma`, `Leah`, `Jack`, `Nolan`, `Hunter`, `Ryker`, `Angela`, `Dominic`, `Vittoria`, `Donnatella`],
+        gen10Note: `10 Generation-10 great-grandchildren documented in July 2025 obituary`
+      },
+      {
+        id: `gary`,
+        parentLine: `willard`,
+        parentLabel: `Willard Floyd & Una (Cole) Holbrook`,
+        name: `Gary Silas Holbrook`,
+        dates: `May 23, 1948 – c. 2021`,
+        badge: `U.S. Postmaster`,
+        bio: `Born in Norton, Virginia; eldest son of Willard Floyd Holbrook and Una Cole. Served his community with distinction as a United States Postmaster. Married Linda Holbrook.`,
+        spouses: `m. Linda Holbrook`,
+        gen8: [
+          { name: `Debra Holbrook`, spouse: `Generation 8`, note: `Daughter of Gary & Linda` },
+          { name: `Brian Holbrook`, spouse: `Generation 8`, note: `Son of Gary & Linda` },
+          { name: `Lorri Holbrook`, spouse: `Generation 8`, note: `Daughter of Gary & Linda` }
+        ],
+        gen9Count: 0,
+        gen10Count: 0,
+        gen9Names: [],
+        gen10Names: [],
+        gen10Note: `Submit Gen 9–10 updates anytime using the "Submit Update" button above`
+      },
+      {
+        id: `doreen`,
+        parentLine: `willard`,
+        parentLabel: `Willard Floyd & Una (Cole) Holbrook`,
+        name: `Doreen Lula Mae (Holbrook) Pelshaw`,
+        dates: `b. July 21, 1949`,
+        badge: `Living Matriarch`,
+        bio: `Born in Norton, Virginia; second daughter of Willard Floyd Holbrook and Una Cole, bearing the middle names of her paternal grandmother Lula Mae Hamm. Married the late Arthur Pelshaw.`,
+        spouses: `m. Arthur Pelshaw`,
+        gen8: [
+          { name: `A.J. Pelshaw`, spouse: `Generation 8`, note: `Son of Doreen & Arthur` },
+          { name: `Jessica Pelshaw`, spouse: `Generation 8`, note: `Daughter of Doreen & Arthur` },
+          { name: `Jason Pelshaw`, spouse: `Generation 8`, note: `Son of Doreen & Arthur` }
+        ],
+        gen9Count: 0,
+        gen10Count: 0,
+        gen9Names: [],
+        gen10Names: [],
+        gen10Note: `Submit Gen 9–10 updates anytime using the "Submit Update" button above`
+      },
+      {
+        id: `michael`,
+        parentLine: `willard`,
+        parentLabel: `Willard Floyd & Una (Cole) Holbrook`,
+        name: `Michael Jimmie Holbrook`,
+        dates: `Apr 18, 1952 – Sept 4, 2024`,
+        badge: `Sylvan Lake · Grand Blanc`,
+        bio: `Born in Highland Park, MI; youngest child of Willard Floyd Holbrook and Una Cole. Auto dealership business manager and longtime resident of Sylvan Lake and Grand Blanc, MI. Beloved husband of Denise Holbrook for 21 years; previously married to Suzanne Lauer (m. Nov 24, 1972; U.S. Govt TACOM Executive Officer).`,
+        spouses: `m. Denise Holbrook (21 yrs) · 1st m. Suzanne Lauer`,
+        gen8: [
+          { name: `Daniel Michael Holbrook`, spouse: `m. Kimberly`, note: `Child: Lake` },
+          { name: `Jeffrey Alan Holbrook`, spouse: `Partner: Brooke Baxter`, note: `Children: Alex, Ellie` },
+          { name: `Michael Lawrence Holbrook`, spouse: `m. Ashley (Erie, MI)`, note: `Children: Owen, Julia, Liam, Michael Jr., and stepdaughter Lily` },
+          { name: `Angela Castaldi`, spouse: `m. Thomas`, note: `Stepdaughter (Blended family with Denise)` },
+          { name: `James Clark`, spouse: `m. Courtney`, note: `Stepson (Blended family with Denise)` }
+        ],
+        gen9Count: 16,
+        gen10Count: 0,
+        gen9Names: [`Lake`, `Alex`, `Ellie`, `Owen`, `Julia`, `Liam`, `Michael Jr.`, `Lily`, `Graham`, `Landon`, `Archer`, `Andrew`, `Caiden`, `Dominick`, `Darby`, `Tom`],
+        gen10Names: [],
+        gen10Note: `All 16 grandchildren honored in Michael Jimmie Holbrook’s September 2024 obituary`
+      },
+      {
+        id: `roger`,
+        parentLine: `roy`,
+        parentLabel: `Roy Lee & Elizabeth "Betty" (Pate) Holbrook`,
+        name: `Roger Richard Holbrook`,
+        dates: `b. Nov 13, 1953`,
+        badge: `Cosby, TN · Union Leader`,
+        bio: `Born in Highland Park, MI; eldest son of Roy Lee Holbrook and Betty Pate. Served as Postal Union Local President and Postal Clerk; resides with wife Colleen Sharon (Stewart) in Cosby, Tennessee. Famously wrote "Not yet" on the divorce line of the 1993 family binder!`,
+        spouses: `m. Colleen Sharon Stewart`,
+        gen8: [
+          { name: `Steven Holbrook`, spouse: `Generation 8`, note: `Son of Roger & Colleen` },
+          { name: `Jennifer Holbrook`, spouse: `b. Apr 1, 1988`, note: `Daughter of Roger & Colleen` },
+          { name: `Lex Holbrook`, spouse: `b. May 18, 1989`, note: `Child of Roger & Colleen` }
+        ],
+        gen9Count: 0,
+        gen10Count: 0,
+        gen9Names: [],
+        gen10Names: [],
+        gen10Note: `Source: Packet 6a & Evelyn Holbrook Hall Obituary (2019)`
+      },
+      {
+        id: `kenneth`,
+        parentLine: `roy`,
+        parentLabel: `Roy Lee & Elizabeth "Betty" (Pate) Holbrook`,
+        name: `Kenneth Lee Holbrook`,
+        dates: `b. Dec 18, 1955`,
+        badge: `Mt. Clemens, MI`,
+        bio: `Born in Mt. Clemens, Michigan; second son of Roy Lee Holbrook and Betty Pate. Built an executive automotive-aftermarket career as VP of Sales at Bestop.`,
+        spouses: `Packet 6, p. 1 Archive`,
+        gen8: [
+          { name: `Nora Holbrook`, spouse: `b. Aug 8, 1979`, note: `Daughter of Kenneth Lee Holbrook` }
+        ],
+        gen9Count: 0,
+        gen10Count: 0,
+        gen9Names: [],
+        gen10Names: [],
+        gen10Note: `Source: Packet 6, p. 1 (Submit newer updates via the top button)`
+      },
+      {
+        id: `donald`,
+        parentLine: `roy`,
+        parentLabel: `Roy Lee & Elizabeth "Betty" (Pate) Holbrook`,
+        name: `Donald Floyd Holbrook`,
+        dates: `b. May 10, 1962`,
+        badge: `Auto Mechanic`,
+        bio: `Youngest son of Roy Lee Holbrook and Betty Pate; married Kimberly Marie on September 19, 1987. Worked as an automotive mechanic.`,
+        spouses: `m. Kimberly Marie (Sept 19, 1987)`,
+        gen8: [
+          { name: `Sarah Francis Holbrook`, spouse: `b. Feb 24, 1988`, note: `Daughter of Donald & Kimberly` },
+          { name: `Caitlin Marie Holbrook`, spouse: `b. Aug 11, 1990`, note: `Daughter of Donald & Kimberly` }
+        ],
+        gen9Count: 0,
+        gen10Count: 0,
+        gen9Names: [],
+        gen10Names: [],
+        gen10Note: `Source: Packet 6, p. 2`
+      },
+      {
+        id: `douglas-sons`,
+        parentLine: `douglas`,
+        parentLabel: `Douglas Cowen & Jackie (Witzgall) Holbrook`,
+        name: `Douglas Brian & Kevin Michael Holbrook`,
+        dates: `Fredericksburg, VA · Michigan Roots`,
+        badge: `Uncle Doug’s Line`,
+        bio: `Sons of Douglas Cowen Holbrook (1934–Nov 2026, APWU Secretary-Treasurer and last surviving sibling of Ora’s children) and Jackie Witzgall (m. April 29, 1961 in Hazel Park, MI). Both served as pallbearers for their aunt Evelyn Holbrook Hall in 2019.`,
+        spouses: `Parents: Douglas Cowen & Jackie Holbrook`,
+        gen8: [
+          { name: `Douglas Brian Holbrook`, spouse: `Generation 7`, note: `Son of Douglas & Jackie` },
+          { name: `Kevin Michael Holbrook`, spouse: `Generation 7`, note: `Son of Douglas & Jackie` }
+        ],
+        gen9Count: 0,
+        gen10Count: 0,
+        gen9Names: [],
+        gen10Names: [],
+        gen10Note: `Source: Packet 6 & Evelyn Holbrook Hall Obituary (2019)`
+      },
+      {
+        id: `tootsie`,
+        parentLine: `evelyn`,
+        parentLabel: `Evelyn (Holbrook) & Gene H. Hall`,
+        name: `Gene Allen "Tootsie" Hall`,
+        dates: `Coeburn, VA · Warren, MI Roots`,
+        badge: `"Bofum!" · Coeburn, VA`,
+        bio: `Son of Evelyn Holbrook Hall (1936–2019, retired U.S. Postal Service) and Gene H. Hall. Famously coined the family catchphrase "Bofum!" Married Missie Boggs-Hall and resides in Coeburn, Virginia, keeping the family’s Wise County roots alive.`,
+        spouses: `m. Missie Boggs-Hall`,
+        gen8: [
+          { name: `Gene Allen "Tootsie" Hall`, spouse: `m. Missie Boggs-Hall`, note: `Coeburn, Virginia (Wise County anchor)` }
+        ],
+        gen9Count: 0,
+        gen10Count: 0,
+        gen9Names: [],
+        gen10Names: [],
+        gen10Note: `Source: Packet 6 & Evelyn Holbrook Hall Obituary (March 2019)`
+      }
+    ];
+
+    const WAYPOINTS = [
+      { id: `cheshire`, era: `origins`, route: `all`, title: `Wybunbury & Little Budworth, Cheshire`, years: `1249 · 1562–1638`, lat: 53.046, lng: -2.448, summary: `Ancestral seat of Randel Holbrook I (1562–1638) and Wybunbury Parish Registers (Houlbrook/Holbrook) from which the Virginia colonial line originated.` },
+      { id: `coventry`, era: `origins`, route: `michigan`, title: `Coventry & Foleshill (Holbrooks), England`, years: `14th c. · 1944–1945`, lat: 52.434, lng: -1.512, summary: `Medieval Foleshill tenantry recorded in St. Mary’s Priory surveys (modern Holbrooks ward). Site of Willard Floyd Holbrook’s WWII marriage to Una Cole and birth of Shirley Ann (Nov 24, 1945).` },
+      { id: `castlewood`, era: `frontier`, route: `frontier`, title: `Castlewood / Wheeler’s Ford, Russell Co., VA`, years: `1765–1849`, lat: 36.882, lng: -82.288, summary: `Clinch River homestead of pioneer John Holbrook (killed in the 1815 outdoor copper herbal still explosion) and his son Robert Alford Holbrook Sr. (d. 1849).` },
+      { id: `carfax`, era: `frontier`, route: `frontier`, title: `Bull Run Creek, Carfax & Dry Fork, Wise Co., VA`, years: `1850–2026`, lat: 36.938, lng: -82.435, summary: `Judge James Floyd Holbrook’s 700-acre estate; Sheriff Wilson Noah Holbrook’s jurisdiction; Squire Cowan & Emily’s 16-child Dry Fork homestead; and Coeburn home of Roy Lee, Evelyn, and Gene Allen "Tootsie" Hall.` },
+      { id: `carter`, era: `feud`, route: `frontier`, title: `Grayson & Morehead (Carter & Rowan Co., KY)`, years: `1865–1880s`, lat: 38.282, lng: -83.145, summary: `Theater of the Carter County War (Holbrook–Underwood Vendetta): graveside oath near Morehead, ambush of Squire V. Holbrook, and siege of Fort Underwood.` },
+      { id: `pontiac`, era: `michigan`, route: `michigan`, title: `Pontiac & Troy (White Chapel Cemetery), MI`, years: `1920s–2026`, lat: 42.615, lng: -83.185, summary: `Midwestern industrial anchor: Fisher Body Pontiac plant, US-23 Hillbilly Highway terminus, Detroit Steel Products, and White Chapel Memorial Cemetery in Troy (Ora, Allie, Willard, Roy Lee & Betty).` },
+      { id: `keego`, era: `michigan`, route: `michigan`, title: `Sylvan Lake, Grand Blanc & Erie, MI`, years: `1960s–2026`, lat: 42.45, lng: -83.42, summary: `Michigan communities of Generations 7–10—from Sylvan Lake and Grand Blanc (Michael Jimmie & Denise) north to Beaver Lake (Shirley) and south to Erie (Michael Lawrence & Ashley).` },
+      { id: `cosby`, era: `michigan`, route: `michigan`, title: `Fredericksburg, VA & Cosby, TN`, years: `1990s–2026`, lat: 35.819, lng: -83.226, summary: `The modern Southern circle: Uncle Doug & Jackie in Fredericksburg, VA and Uncle Roger & Colleen in Cosby, Tennessee near the Great Smoky Mountains.` }
+    ];
+
+    /* =========================================================
+       GLOBAL SEARCH INDEX (Across All 7 Galleries)
+       ========================================================= */
+    function buildGlobalIndex() {
+      const items = [];
+
+      SHIRES_DATA.forEach(s => {
+        items.push({
+          title: s.name,
+          sub: `English Origin · ${s.dates}`,
+          badge: `Gallery 1`,
+          keywords: `${s.name} ${s.variants} ${s.summary} heraldry richard john coat of arms`,
+          action: () => { switchExhibit(1); selectShire(s.id); flashEl(`shire-detail-box`); }
+        });
+      });
+
+      items.push(
+        {
+          title: `Pioneer John Holbrook & 1815 Still Explosion`,
+          sub: `Clinch River / Castlewood, Russell County, VA`,
+          badge: `Gallery 2`,
+          keywords: `john holbrook whiskey still explosion 1815 braddock pleas robert alford castlewood`,
+          action: () => { switchExhibit(2); flashEl(`card-john-still`); }
+        },
+        {
+          title: `Judge James Floyd Holbrook (1815–1892)`,
+          sub: `1856 Wise County Founding Bench & 700-Acre Bull Run Estate`,
+          badge: `Gallery 2`,
+          keywords: `james floyd jimmy holbrook fanny anna frances jordan judge wise county 1856 bull run`,
+          action: () => { switchExhibit(2); flashEl(`card-judge-james`); }
+        },
+        {
+          title: `Holbrook–Underwood Vendetta (Carter County War)`,
+          sub: `Eastern Kentucky Blood Feud · 1865–1880s`,
+          badge: `Gallery 2`,
+          keywords: `underwood feud carter county war squire charles jesse stamper morehead fort threat letter`,
+          action: () => { switchExhibit(2); flashEl(`card-carter-feud`); }
+        },
+        {
+          title: `Sheriff Wilson Noah Holbrook (1838–1902)`,
+          sub: `16-Year Wise County Sheriff · Bad Talt Hall & Doc Taylor`,
+          badge: `Gallery 3`,
+          keywords: `wilson noah holbrook sheriff bad talt hall doc taylor killing rock smallpox winchester norton`,
+          action: () => { switchExhibit(3); flashEl(`card-sheriff-wilson`); }
+        }
+      );
+
+      DRY_FORK_BRANCHES.forEach(b => {
+        items.push({
+          title: `${b.name} (Branch #${b.num})`,
+          sub: `b. ${b.dob} · ${b.burial}`,
+          badge: `Gallery 4`,
+          keywords: `${b.name} ${b.spouse} ${b.burial} ${b.children} squire cowan emily derafield dry fork`,
+          action: () => {
+            switchExhibit(4);
+            const inp = document.getElementById(`branch-search`);
+            const cEl = document.getElementById(`branch-cohort`);
+            const rEl = document.getElementById(`branch-region`);
+            if (cEl) cEl.value = `all`;
+            if (rEl) rEl.value = `all`;
+            if (inp) inp.value = b.name.split(` `)[0];
+            renderBranchesTable();
+            scrollToEl(`dryfork-roster-head`);
+          }
+        });
+      });
+
+      items.push({
+        title: `1940s Coventry Loop: Willard Floyd & Una Cole`,
+        sub: `WWII Marriage in Coventry, England · Foleshill / Holbrooks`,
+        badge: `Gallery 5`,
+        keywords: `coventry una cole willard floyd wwii foleshill fisher body pontiac hillbilly highway`,
+        action: () => { switchExhibit(5); flashEl(`card-coventry-loop`); }
+      });
+
+      BRANCH9_GEN6_LINES.forEach(line => {
+        items.push({
+          title: `${line.name} (${line.dates})`,
+          sub: `${line.spouse} · Branch 9 Tree`,
+          badge: `Gallery 6`,
+          keywords: `${line.name} ${line.spouse} ${line.summary} ${line.childrenSummary} ${line.anchor}`,
+          action: () => {
+            switchExhibit(6);
+            selectTreeGen6(line.id);
+            scrollToEl(`interactive-tree-section`);
+          }
+        });
+      });
+
+      DESCENDANT_BRANCHES.forEach(b => {
+        const peopleStr = [
+          b.name, b.spouses, b.bio, b.badge,
+          ...b.gen8.map(g => `${g.name} ${g.spouse} ${g.note}`),
+          ...b.gen9Names,
+          ...b.gen10Names
+        ].join(` `);
+        items.push({
+          title: b.name,
+          sub: `${b.parentLabel} · ${b.dates}`,
+          badge: `Gallery 6`,
+          keywords: peopleStr,
+          action: () => {
+            switchExhibit(6);
+            selectTreeGen6(b.parentLine);
+            const lLine = document.getElementById(`ledger-line`);
+            const lSearch = document.getElementById(`ledger-search`);
+            if (lLine) lLine.value = b.parentLine;
+            if (lSearch) lSearch.value = ``;
+            renderLedger();
+            setTimeout(() => { flashEl(`ledger-card-${b.id}`); }, 80);
+          }
+        });
+      });
+
+      WAYPOINTS.forEach(w => {
+        items.push({
+          title: w.title,
+          sub: `Map Waypoint · ${w.years}`,
+          badge: `Gallery 7`,
+          keywords: `${w.title} ${w.summary} map atlas migration`,
+          action: () => {
+            switchExhibit(7);
+            setTimeout(() => {
+              filterMapRoute(`all`);
+              selectWaypoint(w.id, true);
+            }, 150);
+          }
+        });
+      });
+
+      return items;
+    }
+
+    let GLOBAL_INDEX = [];
+
+    function handleGlobalSearch(rawQuery) {
+      const q = (rawQuery || ``).trim().toLowerCase();
+      const box = document.getElementById(`global-search-results`);
+      const clearBtn = document.getElementById(`global-search-clear`);
+      if (!box) return;
+
+      if (clearBtn) {
+        clearBtn.classList.toggle(`is-visible`, q.length > 0);
+      }
+
+      if (q.length < 2) {
+        box.classList.remove(`is-open`);
+        box.innerHTML = ``;
+        return;
+      }
+
+      const matches = GLOBAL_INDEX.filter(item =>
+        item.title.toLowerCase().includes(q) ||
+        item.sub.toLowerCase().includes(q) ||
+        item.keywords.toLowerCase().includes(q)
+      ).slice(0, 10);
+
+      if (matches.length === 0) {
+        box.innerHTML = `<div class="search-result-item" style="cursor: default;"><div><span class="search-result-title">No match for "${escapeHtml(rawQuery)}"</span><span class="search-result-sub">Try a first name, surname, town (Coventry, Coeburn, Troy), or "Submit Update" above to add someone!</span></div></div>`;
+        box.classList.add(`is-open`);
+        return;
+      }
+
+      box.innerHTML = matches.map((m, idx) => `
+        <button class="search-result-item" role="option" data-match-idx="${idx}">
+          <div>
+            <span class="search-result-title">${escapeHtml(m.title)}</span>
+            <span class="search-result-sub">${escapeHtml(m.sub)}</span>
+          </div>
+          <span class="search-result-badge">${escapeHtml(m.badge)}</span>
+        </button>
+      `).join(``);
+
+      box.querySelectorAll(`[data-match-idx]`).forEach(btn => {
+        btn.addEventListener(`click`, () => {
+          const i = Number(btn.getAttribute(`data-match-idx`));
+          box.classList.remove(`is-open`);
+          if (matches[i] && typeof matches[i].action === `function`) {
+            matches[i].action();
+          }
+        });
+      });
+
+      box.classList.add(`is-open`);
+    }
+
+    function clearGlobalSearch() {
+      const inp = document.getElementById(`global-search-input`);
+      const box = document.getElementById(`global-search-results`);
+      const clearBtn = document.getElementById(`global-search-clear`);
+      if (inp) { inp.value = ``; inp.focus(); }
+      if (box) { box.classList.remove(`is-open`); box.innerHTML = ``; }
+      if (clearBtn) clearBtn.classList.remove(`is-visible`);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    function scrollToEl(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: `smooth`, block: `start` });
+    }
+
+    function flashEl(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.scrollIntoView({ behavior: `smooth`, block: `center` });
+      el.classList.remove(`is-flash`);
+      void el.offsetWidth;
+      el.classList.add(`is-flash`);
+    }
+
+    /* =========================================================
+       CORE NAVIGATION & STATE
+       ========================================================= */
+    function cssToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    let currentExhibit = 1;
+    let dryForkChartInstance = null;
+    let descendantChartInstance = null;
+    let leafletMap = null;
+    let mapRouteLayer = null;
+    let mapMarkerLayer = null;
+    let activeWaypointId = `cheshire`;
+
+    function switchExhibit(tabNum) {
+      currentExhibit = tabNum;
+      for (let i = 1; i <= 7; i++) {
+        const btn = document.getElementById(`tab-btn-${i}`);
+        const panel = document.getElementById(`panel-${i}`);
+        const active = (i === tabNum);
+        if (btn) btn.setAttribute(`aria-selected`, active ? `true` : `false`);
+        if (panel) panel.classList.toggle(`is-active`, active);
+      }
+      if (tabNum === 4) renderDryForkChart();
+      if (tabNum === 6) renderDescendantChart();
+      if (tabNum === 7) initOrResizeMap();
+      window.scrollTo({ top: 0, behavior: `smooth` });
+    }
+
+    function toggleDossier(id) {
+      const box = document.getElementById(id);
+      if (!box) return;
+      const isOpen = box.classList.toggle(`is-open`);
+      const btn = box.querySelector(`.dossier-btn`);
+      if (btn) btn.setAttribute(`aria-expanded`, isOpen ? `true` : `false`);
+    }
+
+    /* =========================================================
+       TAB 1: SHIRES & HERALDRY
+       ========================================================= */
+    function renderShireButtons() {
+      const container = document.getElementById(`shire-buttons`);
+      if (!container) return;
+      container.innerHTML = SHIRES_DATA.map((s, idx) =>
+        `<button class="btn btn-secondary ${idx === 0 ? `is-selected` : ``}" id="shire-btn-${s.id}" onclick="selectShire('${s.id}')">${s.name.split(` (`)[0]}</button>`
+      ).join(``);
+      selectShire(`cheshire`);
+    }
+
+    function selectShire(id) {
+      const shire = SHIRES_DATA.find(s => s.id === id);
+      const box = document.getElementById(`shire-detail-box`);
+      if (!shire || !box) return;
+      SHIRES_DATA.forEach(s => {
+        const btn = document.getElementById(`shire-btn-${s.id}`);
+        if (btn) btn.classList.toggle(`is-selected`, s.id === id);
+      });
+      box.innerHTML = `
+        <div class="archival-card-head">
+          <h3>${shire.name}</h3>
+          <span class="stamp-tag">${shire.dates}</span>
+        </div>
+        <p style="font-family: var(--font-label); font-size: var(--label-size); color: var(--tertiary); margin-bottom: var(--space-sm);">
+          RECORDED VARIANTS: ${shire.variants}
+        </p>
+        <p>${shire.summary}</p>
+      `;
+    }
+
+    function selectCoat(which) {
+      const svg = document.getElementById(`heraldic-svg`);
+      const titleEl = document.getElementById(`coat-blazon-title`);
+      const descEl = document.getElementById(`coat-blazon-desc`);
+      const btnR = document.getElementById(`coat-btn-richard`);
+      const btnJ = document.getElementById(`coat-btn-john`);
+      if (!svg || !titleEl || !descEl) return;
+
+      const gold = cssToken(`--heraldry-gold`) || `#d4a84f`;
+      const red = cssToken(`--heraldry-gules`) || `#8c1d24`;
+      const ink = cssToken(`--heraldry-ink`) || `#1b211d`;
+
+      if (btnR && btnJ) {
+        btnR.classList.toggle(`is-selected`, which === `richard`);
+        btnJ.classList.toggle(`is-selected`, which !== `richard`);
+      }
+
+      if (which === `richard`) {
+        svg.innerHTML = `
+          <path d="M15,15 H165 V120 C165,170 90,205 90,205 C90,205 15,170 15,120 Z" fill="${gold}" stroke="${ink}" stroke-width="3"/>
+          <path d="M15,125 L90,65 L165,125 V155 L90,95 L15,155 Z" fill="${red}" stroke="${ink}" stroke-width="1.5"/>
+        `;
+        titleEl.textContent = `Sir Richard de Holbrook (Suffolk, 1285)`;
+        descEl.textContent = `Blazon: Or, a chevron gules — a crimson chevron upon a field of burnished gold.`;
+      } else {
+        const crosses = [
+          [50, 48], [90, 38], [130, 48],
+          [38, 82], [142, 82],
+          [55, 145], [90, 128], [125, 145],
+          [72, 175], [108, 175]
+        ].map(([cx, cy]) =>
+          `<g transform="translate(${cx},${cy})" stroke="${gold}" stroke-width="2.6" stroke-linecap="square">
+             <line x1="0" y1="-9" x2="0" y2="9"/>
+             <line x1="-9" y1="0" x2="9" y2="0"/>
+             <line x1="-3.5" y1="-5.5" x2="3.5" y2="-5.5"/>
+             <line x1="-3.5" y1="5.5" x2="3.5" y2="5.5"/>
+             <line x1="-5.5" y1="-3.5" x2="-5.5" y2="3.5"/>
+             <line x1="5.5" y1="-3.5" x2="5.5" y2="3.5"/>
+           </g>`
+        ).join(``);
+
+        svg.innerHTML = `
+          <path d="M15,15 H165 V120 C165,170 90,205 90,205 C90,205 15,170 15,120 Z" fill="${red}" stroke="${ink}" stroke-width="3"/>
+          <path d="M15,125 L90,65 L165,125 V150 L90,90 L15,150 Z" fill="${gold}" stroke="${ink}" stroke-width="1.5"/>
+          ${crosses}
+        `;
+        titleEl.textContent = `Sir John de Holbrook & George Holbrook (Kent, 1619)`;
+        descEl.textContent = `Blazon: Gules, a chevron between ten crosses crosslet Or — adding ten gold crosslets to distinguish the son's shield.`;
+      }
+    }
+
+    /* =========================================================
+       TAB 2 & 3: FEUD STAGES & CASE FILES
+       ========================================================= */
+    function renderFeudStages() {
+      const container = document.getElementById(`feud-stage-buttons`);
+      if (!container) return;
+      container.innerHTML = FEUD_STAGES.map((st, idx) =>
+        `<button class="stage-btn ${idx === 0 ? `is-active` : ``}" id="feud-btn-${idx}" onclick="selectFeudStage(${idx})">
+           <span class="stage-num">${st.num}</span>
+           <span class="stage-name">${st.title}</span>
+         </button>`
+      ).join(``);
+      selectFeudStage(0);
+    }
+
+    function selectFeudStage(idx) {
+      const stage = FEUD_STAGES[idx];
+      const box = document.getElementById(`feud-stage-detail`);
+      if (!stage || !box) return;
+      FEUD_STAGES.forEach((_, i) => {
+        const b = document.getElementById(`feud-btn-${i}`);
+        if (b) b.classList.toggle(`is-active`, i === idx);
+      });
+      box.innerHTML = `
+        <span class="label-voice" style="color: var(--secondary);">${stage.num} · ${stage.subtitle}</span>
+        <h4 style="font-family: var(--font-headline); font-size: 1.2rem; margin: 0.25rem 0 0.6rem;">${stage.title}</h4>
+        <p>${stage.body}</p>
+      `;
+    }
+
+    function selectCaseFile(key) {
+      const cf = CASE_FILES[key];
+      const box = document.getElementById(`case-file-display`);
+      if (!cf || !box) return;
+      [`hall`, `taylor`, `sacrifice`].forEach(k => {
+        const b = document.getElementById(`case-btn-${k}`);
+        if (b) b.classList.toggle(`is-selected`, k === key);
+      });
+      box.innerHTML = `
+        <div class="archival-card-head">
+          <h3>${cf.title}</h3>
+          <span class="stamp-tag">${cf.badge}</span>
+        </div>
+        ${cf.body}
+      `;
+    }
+
+    /* =========================================================
+       TAB 4: DRY FORK 16 BRANCHES & CHART
+       ========================================================= */
+    function renderBranchesTable() {
+      const tbody = document.getElementById(`branches-tbody`);
+      const qEl = document.getElementById(`branch-search`);
+      const cohortEl = document.getElementById(`branch-cohort`);
+      const regionEl = document.getElementById(`branch-region`);
+      if (!tbody) return;
+
+      const q = (qEl ? qEl.value : ``).trim().toLowerCase();
+      const cohort = cohortEl ? cohortEl.value : `all`;
+      const region = regionEl ? regionEl.value : `all`;
+
+      const rows = DRY_FORK_BRANCHES.filter(b => {
+        if (cohort !== `all` && b.cohort !== cohort) return false;
+        if (region !== `all` && b.region !== region) return false;
+        if (q) {
+          const blob = `${b.name} ${b.spouse} ${b.burial} ${b.children} ${b.dob} ${b.dod}`.toLowerCase();
+          if (!blob.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4">No Dry Fork branches match that filter. Clear the search field or select "All Cohorts" to view all 16 children.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(b => `
+        <tr>
+          <td class="num-col"><strong>${b.num}</strong></td>
+          <td>
+            <strong>${b.name}</strong><br>
+            <span class="label-voice" style="color: var(--on-surface-variant);">b. ${b.dob} · d. ${b.dod}</span>
+          </td>
+          <td>
+            ${b.spouse}<br>
+            <span style="font-size: 0.85rem; color: var(--on-surface-variant);">${b.burial}</span>
+          </td>
+          <td>${b.children}</td>
+        </tr>
+      `).join(``);
+    }
+
+    function renderDryForkChart() {
+      const canvas = document.getElementById(`dryfork-chart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+      if (dryForkChartInstance) {
+        dryForkChartInstance.resize();
+        return;
+      }
+
+      const green = cssToken(`--data-1`) || `#183628`;
+      const bronze = cssToken(`--data-2`) || `#785320`;
+      const oxblood = cssToken(`--data-3`) || `#6b2426`;
+      const muted = cssToken(`--data-context`) || `#c2b8a4`;
+
+      const labels = DRY_FORK_BRANCHES.map(b => `${b.num}. ${b.name.split(` Holbrook`)[0]}`);
+      const ages = DRY_FORK_BRANCHES.map(b => b.deathYear ? (b.deathYear - b.birthYear) : 0);
+      const colors = DRY_FORK_BRANCHES.map(b => {
+        if (b.num === 4) return bronze;
+        if (b.num === 9) return green;
+        if (b.num >= 13 && b.num <= 15) return oxblood;
+        if (!b.deathYear) return muted;
+        return green;
+      });
+
+      dryForkChartInstance = new Chart(canvas, {
+        type: `bar`,
+        data: {
+          labels: labels,
+          datasets: [{
+            label: `Approximate Lifespan (Years)`,
+            data: ages,
+            backgroundColor: colors,
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(ctx) {
+                  const b = DRY_FORK_BRANCHES[ctx.dataIndex];
+                  if (!b.deathYear) return `Born ${b.birthYear} — death date unrecorded in packet`;
+                  return `${b.birthYear}–${b.deathYear} (~${ctx.parsed.y} years)`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 110,
+              title: { display: true, text: `Years Lived` },
+              grid: { color: cssToken(`--outline-variant`) || `#d5c8ad` }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { maxRotation: 40, minRotation: 25, font: { size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    /* =========================================================
+       TAB 5: MIGRATION PHASES
+       ========================================================= */
+    function renderMigrationPhases() {
+      const container = document.getElementById(`phase-buttons`);
+      if (!container) return;
+      container.innerHTML = MIGRATION_PHASES.map((p, idx) =>
+        `<button class="stage-btn is-green ${idx === 2 ? `is-active` : ``}" id="phase-btn-${idx}" onclick="selectMigrationPhase(${idx})">
+           <span class="stage-num">${p.num} · ${p.years}</span>
+           <span class="stage-name">${p.title}</span>
+         </button>`
+      ).join(``);
+      selectMigrationPhase(2);
+    }
+
+    function selectMigrationPhase(idx) {
+      const p = MIGRATION_PHASES[idx];
+      const box = document.getElementById(`phase-detail-box`);
+      if (!p || !box) return;
+      MIGRATION_PHASES.forEach((_, i) => {
+        const b = document.getElementById(`phase-btn-${i}`);
+        if (b) b.classList.toggle(`is-active`, i === idx);
+      });
+      box.innerHTML = `
+        <div class="archival-card-head">
+          <h3>${p.num}: ${p.title}</h3>
+          <span class="stamp-tag is-green">${p.years}</span>
+        </div>
+        <p>${p.desc}</p>
+      `;
+    }
+
+    /* =========================================================
+       TAB 6: INTERACTIVE FAMILY TREE & FULL BRANCH 9 LEDGER
+       ========================================================= */
+    function renderTreeGen6Nodes() {
+      const container = document.getElementById(`tree-gen6-nodes`);
+      if (!container) return;
+      container.innerHTML = BRANCH9_GEN6_LINES.map((line, idx) => `
+        <button class="tree-node-btn ${idx === 0 ? `is-active` : ``}" id="tree-node-${line.id}" onclick="selectTreeGen6('${line.id}')">
+          <span class="tree-node-gen">Generation 6 · ${line.mother.includes(`Lula`) ? `1st Marriage` : `2nd Marriage`}</span>
+          <span class="tree-node-name">${line.name}</span>
+          <span class="tree-node-dates">${line.dates}</span>
+        </button>
+      `).join(``);
+      selectTreeGen6(`willard`);
+    }
+
+    function selectTreeGen6(lineId) {
+      const line = BRANCH9_GEN6_LINES.find(l => l.id === lineId);
+      const panel = document.getElementById(`tree-inspector-panel`);
+      if (!line || !panel) return;
+
+      BRANCH9_GEN6_LINES.forEach(l => {
+        const btn = document.getElementById(`tree-node-${l.id}`);
+        if (btn) btn.classList.toggle(`is-active`, l.id === lineId);
+      });
+
+      const subCards = DESCENDANT_BRANCHES.filter(b => b.parentLine === lineId);
+
+      panel.innerHTML = `
+        <div class="archival-card-head">
+          <div>
+            <span class="label-voice">${line.mother} · ${line.anchor}</span>
+            <h3 style="margin-top: 0.2rem;">${line.name} (${line.dates})</h3>
+            <div style="font-size: 0.88rem; color: var(--tertiary); font-weight: 600;">${line.spouse}</div>
+          </div>
+          <button class="btn btn-secondary" onclick="filterLedgerByLine('${line.id}')">Filter Cards Below</button>
+        </div>
+        <p style="margin-bottom: var(--space-md);">${line.summary}</p>
+        <div class="label-voice" style="margin-bottom: var(--space-xs);">Descendants in This Line</div>
+        <div class="branch-detail-grid">
+          ${subCards.map(sc => `
+            <div class="cousin-card is-patriarch">
+              <strong>${sc.name}</strong>
+              <div style="font-size: 0.8rem; color: var(--tertiary);">${sc.dates}</div>
+              <div style="font-size: 0.84rem; color: var(--on-surface-variant); margin-top: 0.3rem;">
+                ${sc.gen8.map(g => g.name).join(` · `)}
+              </div>
+            </div>
+          `).join(``)}
+        </div>
+      `;
+    }
+
+    function filterLedgerByLine(lineId) {
+      const sel = document.getElementById(`ledger-line`);
+      const inp = document.getElementById(`ledger-search`);
+      if (sel) sel.value = lineId;
+      if (inp) inp.value = ``;
+      renderLedger();
+      scrollToEl(`ledger-section-head`);
+    }
+
+    function renderLedger() {
+      const container = document.getElementById(`ledger-container`);
+      const qEl = document.getElementById(`ledger-search`);
+      const lineEl = document.getElementById(`ledger-line`);
+      const genEl = document.getElementById(`ledger-gen`);
+      if (!container) return;
+
+      const q = (qEl ? qEl.value : ``).trim().toLowerCase();
+      const lineFilter = lineEl ? lineEl.value : `all`;
+      const genFocus = genEl ? genEl.value : `all`;
+
+      const filtered = DESCENDANT_BRANCHES.filter(b => {
+        if (lineFilter !== `all` && b.parentLine !== lineFilter) return false;
+        if (q) {
+          const textBlob = `${b.name} ${b.parentLabel} ${b.spouses} ${b.bio} ${b.badge} ${b.gen8.map(g => `${g.name} ${g.spouse} ${g.note}`).join(` `)} ${b.gen9Names.join(` `)} ${b.gen10Names.join(` `)}`.toLowerCase();
+          if (!textBlob.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="archival-card">
+            <h3>No Matching Descendant Records</h3>
+            <p>No Branch 9 entries matched your search query. Clear the search box or switch the parent line filter back to "All 4 Lines of Ora A. Holbrook".</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(b => {
+        const gen8Html = b.gen8.map(g =>
+          `<div class="cousin-card ${genFocus === `gen8` ? `is-patriarch` : ``}">
+             <strong>${g.name}</strong> <span style="color: var(--tertiary); font-size: 0.85rem;">(${g.spouse})</span>
+             <div style="font-size: 0.85rem; color: var(--on-surface-variant); margin-top: 0.2rem;">${g.note}</div>
+           </div>`
+        ).join(``);
+
+        let gen9Block = ``;
+        if (b.gen9Names.length > 0) {
+          const gen10List = b.gen10Names.length > 0
+            ? `<div style="margin-top: 0.5rem; padding-top: 0.5rem; border-top: var(--hairline);">
+                 <span class="label-voice">Generation 10 Great-Grandchildren (${b.gen10Count})</span>
+                 <p style="margin-top: 0.2rem; font-size: 0.9rem;">${b.gen10Names.join(`, `)}</p>
+               </div>`
+            : ``;
+          gen9Block = `
+            <div style="margin-top: var(--space-md); padding: var(--space-md); background: ${genFocus === `gen9` ? `var(--primary-container)` : `var(--surface-container)`}; border: var(--hairline);">
+              <span class="label-voice">Grandchildren (${b.gen9Count})</span>
+              <p style="margin-top: 0.25rem; font-weight: 500;">${b.gen9Names.join(`, `)}</p>
+              ${gen10List}
+              <p style="font-size: 0.82rem; color: var(--on-surface-variant); margin-top: 0.35rem;">${b.gen10Note}</p>
+            </div>`;
+        } else {
+          gen9Block = `
+            <div style="margin-top: var(--space-md); padding: var(--space-sm) var(--space-md); background: var(--surface-container); border: var(--hairline); font-size: 0.83rem; color: var(--on-surface-variant);">
+              ${b.gen10Note}
+            </div>`;
+        }
+
+        return `
+          <article class="archival-card" id="ledger-card-${b.id}">
+            <div class="archival-card-head">
+              <div>
+                <span class="label-voice">Line of ${b.parentLabel}</span>
+                <h3>${b.name}</h3>
+                <span style="font-family: var(--font-label); font-size: 0.78rem; color: var(--on-surface-variant);">${b.dates} · ${b.spouses}</span>
+              </div>
+              <span class="stamp-tag is-green">${b.badge}</span>
+            </div>
+            <p>${b.bio}</p>
+            <div class="label-voice" style="margin-bottom: var(--space-xs);">Children &amp; Blended Family</div>
+            <div class="branch-detail-grid">${gen8Html}</div>
+            ${gen9Block}
+          </article>
+        `;
+      }).join(``);
+    }
+
+    function renderDescendantChart() {
+      const canvas = document.getElementById(`descendant-chart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+      if (descendantChartInstance) {
+        descendantChartInstance.resize();
+        return;
+      }
+
+      descendantChartInstance = new Chart(canvas, {
+        type: `bar`,
+        data: {
+          labels: [`Willard & Una`, `Roy Lee & Betty`, `Douglas & Jackie`, `Evelyn & Gene`],
+          datasets: [
+            {
+              label: `Gen 7 Children`,
+              data: [4, 3, 2, 1],
+              backgroundColor: cssToken(`--data-1`) || `#183628`
+            },
+            {
+              label: `Gen 8 Cousins / Step-line`,
+              data: [16, 6, 0, 0],
+              backgroundColor: cssToken(`--data-2`) || `#785320`
+            },
+            {
+              label: `Gen 9–10 Documented`,
+              data: [36, 0, 0, 0],
+              backgroundColor: cssToken(`--data-4`) || `#3c5b6e`
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { stacked: true, grid: { display: false } },
+            y: { stacked: true, beginAtZero: true, title: { display: true, text: `Documented Family Members` } }
+          }
+        }
+      });
+    }
+
+    /* =========================================================
+       TAB 7: VECTOR MIGRATION ATLAS (Leaflet + TopoJSON)
+       ========================================================= */
+    function initOrResizeMap() {
+      const el = document.getElementById(`migration-map`);
+      if (!el || typeof L === `undefined` || typeof topojson === `undefined`) return;
+
+      if (leafletMap) {
+        setTimeout(() => { leafletMap.invalidateSize(); }, 60);
+        return;
+      }
+
+      leafletMap = L.map(`migration-map`, {
+        center: [43.5, -45],
+        zoom: 3,
+        scrollWheelZoom: false
+      });
+      leafletMap.attributionControl.addAttribution(`Boundaries: Natural Earth & U.S. Census (public domain)`);
+
+      const landFill = cssToken(`--map-land`) || `#ede4d2`;
+      const landStroke = cssToken(`--map-border`) || `#b39e79`;
+
+      fetch(`https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json`)
+        .then(r => r.json())
+        .then(worldTopo => {
+          const countries = topojson.feature(worldTopo, worldTopo.objects.countries);
+          L.geoJSON(countries, {
+            style: { fillColor: landFill, fillOpacity: 1, color: landStroke, weight: 0.65 }
+          }).addTo(leafletMap);
+          return fetch(`https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/states-10m.json`);
+        })
+        .then(r => r.json())
+        .then(usTopo => {
+          const states = topojson.feature(usTopo, usTopo.objects.states);
+          L.geoJSON(states, {
+            style: { fill: false, color: landStroke, weight: 0.9 }
+          }).addTo(leafletMap);
+          mapRouteLayer = L.layerGroup().addTo(leafletMap);
+          mapMarkerLayer = L.layerGroup().addTo(leafletMap);
+          filterMapRoute(`all`);
+          setTimeout(() => { leafletMap.invalidateSize(); }, 80);
+        })
+        .catch(() => {
+          mapRouteLayer = L.layerGroup().addTo(leafletMap);
+          mapMarkerLayer = L.layerGroup().addTo(leafletMap);
+          filterMapRoute(`all`);
+        });
+    }
+
+    function filterMapRoute(mode) {
+      [`all`, `frontier`, `michigan`].forEach(m => {
+        const b = document.getElementById(`route-btn-${m}`);
+        if (b) b.classList.toggle(`is-selected`, m === mode);
+      });
+
+      const list = WAYPOINTS.filter(w => {
+        if (mode === `all`) return true;
+        if (mode === `frontier`) return w.route === `frontier`;
+        if (mode === `michigan`) return w.route === `michigan` || w.id === `carfax`;
+        return true;
+      });
+
+      renderWaypointSidebar(list);
+      if (list.length > 0) selectWaypoint(list[0].id, false);
+
+      if (!leafletMap || !mapRouteLayer || !mapMarkerLayer) return;
+      mapRouteLayer.clearLayers();
+      mapMarkerLayer.clearLayers();
+
+      const mainRouteColor = cssToken(`--map-route-main`) || `#183628`;
+      const feudColor = cssToken(`--map-route-feud`) || `#6b2426`;
+      const autoColor = cssToken(`--map-route-auto`) || `#785320`;
+      const cream = cssToken(`--background`) || `#f6f1e6`;
+
+      const coords = list.map(w => [w.lat, w.lng]);
+      if (coords.length >= 2) {
+        const lineColor = mode === `frontier` ? feudColor : (mode === `michigan` ? autoColor : mainRouteColor);
+        const poly = L.polyline(coords, { color: lineColor, weight: 3, dashArray: `7 5` }).addTo(mapRouteLayer);
+        leafletMap.fitBounds(poly.getBounds(), { padding: [36, 36] });
+      }
+
+      list.forEach((w, idx) => {
+        const col = w.era === `feud` ? feudColor : (w.era === `michigan` ? autoColor : mainRouteColor);
+        const marker = L.circleMarker([w.lat, w.lng], {
+          radius: 7, color: col, fillColor: cream, fillOpacity: 1, weight: 2.5
+        }).addTo(mapMarkerLayer);
+        marker.bindPopup(`<strong>${idx + 1}. ${w.title}</strong><br>${w.years}`);
+        marker.on(`click`, function() { selectWaypoint(w.id, false); });
+      });
+    }
+
+    function renderWaypointSidebar(list) {
+      const container = document.getElementById(`waypoint-list`);
+      if (!container) return;
+      container.innerHTML = list.map((w, idx) => `
+        <button class="waypoint-btn ${w.id === activeWaypointId ? `is-active` : ``}" id="wp-btn-${w.id}" onclick="selectWaypoint('${w.id}', true)">
+          <span class="label-voice" style="display: block;">Stop ${idx + 1} · ${w.years}</span>
+          <strong>${w.title}</strong>
+        </button>
+      `).join(``);
+    }
+
+    function selectWaypoint(id, shouldFly) {
+      activeWaypointId = id;
+      const wp = WAYPOINTS.find(w => w.id === id);
+      const card = document.getElementById(`active-waypoint-card`);
+      if (!wp || !card) return;
+
+      document.querySelectorAll(`.waypoint-btn`).forEach(el => el.classList.remove(`is-active`));
+      const activeBtn = document.getElementById(`wp-btn-${id}`);
+      if (activeBtn) activeBtn.classList.add(`is-active`);
+
+      card.innerHTML = `
+        <div class="archival-card-head">
+          <h3>${wp.title}</h3>
+          <span class="stamp-tag">${wp.years}</span>
+        </div>
+        <p>${wp.summary}</p>
+        <div class="label-voice" style="margin-top: var(--space-sm);">COORDINATES: ${wp.lat.toFixed(3)}°, ${wp.lng.toFixed(3)}°</div>
+      `;
+
+      if (shouldFly && leafletMap) {
+        leafletMap.flyTo([wp.lat, wp.lng], wp.era === `origins` ? 6 : 7, { duration: 0.7 });
+      }
+    }
+
+    /* =========================================================
+       CONTRIBUTION MODAL (ZERO-COST COPY / MAILTO)
+       ========================================================= */
+    function openContributeModal() {
+      const m = document.getElementById(`contribute-modal`);
+      const t = document.getElementById(`contrib-toast`);
+      if (t) t.classList.remove(`is-visible`);
+      if (m) m.classList.add(`is-open`);
+    }
+
+    function closeContributeModal() {
+      const m = document.getElementById(`contribute-modal`);
+      if (m) m.classList.remove(`is-open`);
+    }
+
+    function buildContributionText() {
+      const name = (document.getElementById(`contrib-name`).value || `Family Member`).trim();
+      const branch = document.getElementById(`contrib-branch`).value;
+      const note = (document.getElementById(`contrib-note`).value || ``).trim();
+      return `HOLBROOK FAMILY MUSEUM UPDATE\nFrom: ${name}\nBranch: ${branch}\n---\n${note || `(No details entered yet)`}`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById(`contrib-toast`);
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add(`is-visible`);
+    }
+
+    function copyContribution() {
+      const text = buildContributionText();
+      try {
+        const temp = document.createElement(`textarea`);
+        temp.value = text;
+        temp.style.position = `fixed`;
+        temp.style.opacity = `0`;
+        document.body.appendChild(temp);
+        temp.select();
+        const ok = document.execCommand(`copy`);
+        document.body.removeChild(temp);
+        if (ok) {
+          showToast(`Copied! Paste it right into our family text thread or Messenger.`);
+        } else {
+          showToast(`Copy blocked by browser—select and copy your text above.`);
+        }
+      } catch (err) {
+        showToast(`Ready to share! Select your text above to copy it into Messenger or text.`);
+      }
+    }
+
+    function emailContribution() {
+      const subject = encodeURIComponent(`Holbrook Family Museum Update`);
+      const body = encodeURIComponent(buildContributionText());
+      window.location.href = `mailto:?subject=${subject}&body=${body}`;
+      showToast(`Opening your email app with the formatted update...`);
+    }
+
+    /* =========================================================
+       BOOT INITIALIZATION
+       ========================================================= */
+    document.addEventListener(`DOMContentLoaded`, function() {
+      if (typeof lucide !== `undefined`) {
+        lucide.createIcons();
+      }
+      renderShireButtons();
+      selectCoat(`richard`);
+      renderFeudStages();
+      selectCaseFile(`hall`);
+      renderBranchesTable();
+      renderMigrationPhases();
+      renderTreeGen6Nodes();
+      renderLedger();
+      GLOBAL_INDEX = buildGlobalIndex();
+
+      document.addEventListener(`click`, function(e) {
+        const wrap = document.getElementById(`global-search-wrap`);
+        const box = document.getElementById(`global-search-results`);
+        if (wrap && box && !wrap.contains(e.target)) {
+          box.classList.remove(`is-open`);
+        }
+        const modal = document.getElementById(`contribute-modal`);
+        if (modal && e.target === modal) {
+          closeContributeModal();
+        }
+      });
+
+      document.addEventListener(`keydown`, function(e) {
+        if (e.key === `Escape`) {
+          closeContributeModal();
+          const box = document.getElementById(`global-search-results`);
+          if (box) box.classList.remove(`is-open`);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
